@@ -146,8 +146,8 @@ export function ProjectDetail() {
       />
 
       {canWrite && p.allowed_status_transitions.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface px-4 py-3 text-sm">
-          <span className="text-muted">Ubah status:</span>
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card shadow-sm px-4 py-3 text-sm">
+          <span className="text-muted-foreground">Ubah status:</span>
           {p.allowed_status_transitions.map((status) => (
             <Button
               key={status}
@@ -203,7 +203,7 @@ export function ProjectDetail() {
         </section>
         <aside className="space-y-4">
           <ProjectMembers project={p} canEdit={canWrite} onSaved={onSaved} />
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             Dibuat {formatTanggalWaktu(p.created_at)} · diperbarui {formatTanggalWaktu(p.updated_at)}
           </p>
         </aside>
@@ -236,7 +236,7 @@ export function ProjectDetail() {
 
 function BackLink() {
   return (
-    <Link href="/proyek" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
+    <Link href="/proyek" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke daftar proyek
     </Link>
@@ -246,7 +246,7 @@ function BackLink() {
 function Item({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs text-muted">{label}</dt>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="mt-0.5">{children}</dd>
     </div>
   );
@@ -255,7 +255,7 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
 function Prose({ label, text }: { label: string; text: string | null }) {
   return (
     <div className="text-sm">
-      <p className="text-xs text-muted">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       {/* Rendered as text (React escapes it); whitespace preserved for multi-line input. */}
       <p className="mt-0.5 whitespace-pre-wrap">{text ?? "-"}</p>
     </div>

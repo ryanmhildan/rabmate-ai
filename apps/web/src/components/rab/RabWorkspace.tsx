@@ -200,7 +200,7 @@ export function RabWorkspace() {
             onClick={() => showVersion(summary.version_no)}
             className={`flex min-h-11 items-center gap-2 rounded-md border px-3 py-1.5 text-sm sm:min-h-0 ${
               summary.version_no === selected
-                ? "border-primary bg-primary-soft text-primary"
+                ? "border-primary bg-secondary text-foreground"
                 : "border-border bg-surface hover:bg-surface-muted"
             }`}
           >
@@ -210,19 +210,19 @@ export function RabWorkspace() {
         ))}
       </nav>
 
-      {version.isPending && <p className="text-sm text-muted">Memuat versi…</p>}
+      {version.isPending && <p className="text-sm text-muted-foreground">Memuat versi…</p>}
       {version.isError && <p className="text-sm text-danger">{errorMessage(version.error)}</p>}
 
       {v && (
         <>
-          <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-xl border bg-card shadow-sm px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2 text-sm">
-              {!v.editable && <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />}
+              {!v.editable && <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />}
               <div>
                 <p>
                   <span className="font-medium">Versi {v.version_no}</span>{" "}
                   <StatusBadge tone={RAB_STATUS[v.status].tone}>{RAB_STATUS[v.status].label}</StatusBadge>
-                  <span className="block text-xs text-muted sm:inline sm:pl-2">
+                  <span className="block text-xs text-muted-foreground sm:inline sm:pl-2">
                     {lockedReason(v)}
                     {v.submitted_at && ` Diajukan ${formatTanggalWaktu(v.submitted_at)}${v.submitted_by ? ` oleh ${v.submitted_by.full_name}` : ""}.`}
                   </span>
@@ -381,7 +381,7 @@ function lockedReason(version: RabVersion): string {
 
 function BackLink() {
   return (
-    <Link href="/rab" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
+    <Link href="/rab" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke daftar RAB
     </Link>

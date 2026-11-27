@@ -48,6 +48,8 @@ Base path `/api/v1`. Dokumentasi interaktif (OpenAPI) di `http://127.0.0.1:8000/
 | `DELETE /projects/{id}` | `projects.delete` | |
 | `GET /audit-logs` | `audit.read` | Filter `entity_type`, `entity_id`, `actor_id`, `action` |
 | `GET /dashboard/summary` | `projects.read` | Hitungan dari DB; `recent_activity` `null` tanpa `audit.read` |
+| `GET /dashboard/billing-trend` | `finance.read` | Per mata uang (terbanyak dulu): enam bulan terakhir, `invoiced` (invoice terbit menurut tanggal terbit) dan `received` (pembayaran tercatat menurut tanggal bayar); bulan kosong bernilai 0 |
+| `GET /dashboard/active-projects` | `projects.read` | Maks. 5 proyek berstatus berjalan, tenggat terdekat dulu: anggota (maks. 4 + jumlah), `stages_done`/`stages_total` dari tahap RAB disetujui → penawaran diterima → SPK terbit → BAST akhir terbit → lunas, dan `next_stage` |
 
 ## Endpoint RAB (Fase 3)
 

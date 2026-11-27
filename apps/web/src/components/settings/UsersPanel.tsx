@@ -42,7 +42,7 @@ export function UsersPanel() {
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted">
+        <p className="text-sm text-muted-foreground">
           Perubahan role atau status langsung mencabut sesi pengguna tersebut.
         </p>
         {canManage && (
@@ -75,9 +75,9 @@ export function UsersPanel() {
                 <Td>
                   <div className="font-medium">
                     {user.full_name}
-                    {self && <span className="ml-1 text-xs text-muted">(Anda)</span>}
+                    {self && <span className="ml-1 text-xs text-muted-foreground">(Anda)</span>}
                   </div>
-                  <div className="text-xs text-muted">{user.email}</div>
+                  <div className="text-xs text-muted-foreground">{user.email}</div>
                 </Td>
                 <Td>
                   {canManage && roles.data ? (
@@ -115,7 +115,7 @@ export function UsersPanel() {
                     )}
                   </div>
                 </Td>
-                <Td className="text-xs text-muted">
+                <Td className="text-xs text-muted-foreground">
                   {user.last_login_at ? formatTanggalWaktu(user.last_login_at) : "Belum pernah"}
                 </Td>
               </tr>
@@ -207,13 +207,13 @@ function AddUserForm({ roles, onDone }: { roles: RoleInfo[]; onDone: () => void 
 
 function RoleMatrix({ roles }: { roles: RoleInfo[] }) {
   return (
-    <details className="rounded-lg border border-border bg-surface p-4 text-sm">
+    <details className="rounded-xl border bg-card shadow-sm p-4 text-sm">
       <summary className="cursor-pointer font-medium">Izin setiap role</summary>
       <dl className="mt-3 space-y-2">
         {roles.map((r) => (
           <div key={r.role}>
             <dt className="font-medium">{r.label}</dt>
-            <dd className="text-xs break-words text-muted">{r.permissions.join(", ")}</dd>
+            <dd className="text-xs break-words text-muted-foreground">{r.permissions.join(", ")}</dd>
           </div>
         ))}
       </dl>

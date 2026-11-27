@@ -123,13 +123,13 @@ export function ProjectChat({ projectId }: { projectId: string }) {
   return (
     <Card title="Tanya asisten AI tentang proyek ini">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <Bot aria-hidden className="size-4 text-muted" />
+        <Bot aria-hidden className="size-4 text-muted-foreground" />
         {status.data ? (
           <StatusBadge tone={AI_STATE[status.data.state].tone}>{AI_STATE[status.data.state].label}</StatusBadge>
         ) : status.isError ? (
           <span className="text-danger">{errorMessage(status.error)}</span>
         ) : (
-          <span className="text-muted">Memeriksa asisten AI…</span>
+          <span className="text-muted-foreground">Memeriksa asisten AI…</span>
         )}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <Select
@@ -161,14 +161,14 @@ export function ProjectChat({ projectId }: { projectId: string }) {
           )}
         </div>
       </div>
-      {status.data && !ready && <p className="text-xs text-muted">{status.data.message}</p>}
-      <p className="text-xs text-muted">
+      {status.data && !ready && <p className="text-xs text-muted-foreground">{status.data.message}</p>}
+      <p className="text-xs text-muted-foreground">
         Jawaban disusun hanya dari data proyek, RAB, dokumen, dan katalog yang boleh Anda lihat, lengkap dengan sumbernya.
         {status.data && ` ${aiProcessingNote(status.data)}`} Asisten tidak dapat mengubah data. Percakapan di RABmate hanya
         terlihat oleh Anda.
       </p>
 
-      {selected && conversation.isPending && <p className="text-sm text-muted">Memuat percakapan…</p>}
+      {selected && conversation.isPending && <p className="text-sm text-muted-foreground">Memuat percakapan…</p>}
       {selected && conversation.isError && <p className="text-sm text-danger">{errorMessage(conversation.error)}</p>}
       {data && (
         <ol className="space-y-3" aria-label="Isi percakapan">
@@ -180,7 +180,7 @@ export function ProjectChat({ projectId }: { projectId: string }) {
         </ol>
       )}
       {pending && (
-        <p className="flex items-center gap-2 text-sm text-muted" role="status">
+        <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
           <Loader2 aria-hidden className="size-4 animate-spin" />
           Asisten sedang menyusun jawaban dari data proyek…
         </p>
@@ -192,7 +192,7 @@ export function ProjectChat({ projectId }: { projectId: string }) {
         </p>
       )}
       {data && data.unavailable.length > 0 && (
-        <p className="text-xs text-muted">Tidak termasuk dalam data jawaban terakhir: {data.unavailable.join(" ")}</p>
+        <p className="text-xs text-muted-foreground">Tidak termasuk dalam data jawaban terakhir: {data.unavailable.join(" ")}</p>
       )}
 
       {ready && (
@@ -214,7 +214,7 @@ export function ProjectChat({ projectId }: { projectId: string }) {
             }}
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-muted">Ctrl+Enter untuk mengirim</span>
+            <span className="text-xs text-muted-foreground">Ctrl+Enter untuk mengirim</span>
             <Button size="sm" loading={send.isPending} disabled={pending} onClick={submit}>
               <Send aria-hidden className="size-3.5" />
               {pending ? "Menunggu jawaban…" : "Kirim"}
@@ -266,7 +266,7 @@ function MessageView({ message }: { message: ChatMessage }) {
       <Notes title="Perlu klarifikasi dari Anda" items={message.questions} />
       {message.sources.length > 0 ? (
         <details className="text-xs">
-          <summary className="cursor-pointer text-muted">Sumber data ({message.sources.length})</summary>
+          <summary className="cursor-pointer text-muted-foreground">Sumber data ({message.sources.length})</summary>
           <ul className="mt-1 space-y-1">
             {message.sources.map((s) => (
               <li key={s.id}>
@@ -276,9 +276,9 @@ function MessageView({ message }: { message: ChatMessage }) {
           </ul>
         </details>
       ) : (
-        <p className="text-xs text-muted">Jawaban ini tidak mengutip sumber data.</p>
+        <p className="text-xs text-muted-foreground">Jawaban ini tidak mengutip sumber data.</p>
       )}
-      <p className="text-[11px] text-muted">{formatTanggalWaktu(message.created_at)}</p>
+      <p className="text-[11px] text-muted-foreground">{formatTanggalWaktu(message.created_at)}</p>
     </div>
   );
 }
@@ -309,7 +309,7 @@ function Notes({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
   return (
     <div className="text-xs">
-      <p className="font-medium text-muted">{title}</p>
+      <p className="font-medium text-muted-foreground">{title}</p>
       <ul className="list-disc pl-5">
         {items.map((t) => (
           <li key={t}>{t}</li>

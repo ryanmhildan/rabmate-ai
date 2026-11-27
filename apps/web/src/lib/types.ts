@@ -143,6 +143,26 @@ export type AuditEntry = {
   created_at: string;
 };
 
+/** GET /dashboard/billing-trend: one series per currency, busiest first. */
+export type CurrencyTrend = {
+  currency: string;
+  points: { month: string; invoiced: string; received: string }[];
+};
+
+/** GET /dashboard/active-projects. Progress counts completed workflow stages. */
+export type ActiveProject = {
+  id: string;
+  number: string;
+  name: string;
+  client_name: string | null;
+  end_date: string | null;
+  members: { user_id: string; full_name: string }[];
+  members_total: number;
+  stages_done: number;
+  stages_total: number;
+  next_stage: string | null;
+};
+
 export type DashboardSummary = {
   rab: {
     draft: number;

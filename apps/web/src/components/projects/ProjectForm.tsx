@@ -168,7 +168,7 @@ export function ProjectForm({ project, submitLabel, onSubmit, onCancel }: Props)
     <form onSubmit={submit} noValidate className="space-y-6">
       <FormError message={formError} />
 
-      <section className="grid gap-4 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2">
+      <section className="grid gap-4 rounded-xl border bg-card shadow-sm p-4 sm:grid-cols-2">
         <h2 className="text-sm font-semibold sm:col-span-2">Informasi utama</h2>
         <Field label="Nama proyek" error={errors.name?.message} required className="sm:col-span-2">
           {(a) => <Input {...a} {...register("name")} />}
@@ -239,7 +239,7 @@ export function ProjectForm({ project, submitLabel, onSubmit, onCancel }: Props)
         </Field>
       </section>
 
-      <section className="grid gap-4 rounded-lg border border-border bg-surface p-4 sm:grid-cols-3">
+      <section className="grid gap-4 rounded-xl border bg-card shadow-sm p-4 sm:grid-cols-3">
         <h2 className="text-sm font-semibold sm:col-span-3">Anggaran & pajak</h2>
         <Field label="Mata uang" error={errors.currency?.message}>
           {(a) => <Input maxLength={3} {...a} {...register("currency")} />}
@@ -264,7 +264,7 @@ export function ProjectForm({ project, submitLabel, onSubmit, onCancel }: Props)
         </Field>
       </section>
 
-      <section className="grid gap-4 rounded-lg border border-border bg-surface p-4">
+      <section className="grid gap-4 rounded-xl border bg-card shadow-sm p-4">
         <h2 className="text-sm font-semibold">Deskripsi & ruang lingkup</h2>
         <Field label="Deskripsi" error={errors.description?.message}>
           {(a) => <Textarea {...a} {...register("description")} />}
@@ -277,10 +277,10 @@ export function ProjectForm({ project, submitLabel, onSubmit, onCancel }: Props)
         </Field>
       </section>
 
-      <section className="space-y-3 rounded-lg border border-border bg-surface p-4">
+      <section className="space-y-3 rounded-xl border bg-card shadow-sm p-4">
         <div>
           <h2 className="text-sm font-semibold">Atribut tambahan</h2>
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             Field khusus jenis proyek, mis. <code>luas_bangunan_m2</code>, <code>material_utama</code>,{" "}
             <code>jumlah_unit</code>. Opsional.
           </p>

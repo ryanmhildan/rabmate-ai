@@ -123,13 +123,13 @@ export function RabListPage() {
                     <Link href={`/rab/${r.id}`} className="font-medium text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                       {r.title}
                     </Link>
-                    <div className="font-mono text-xs text-muted">{r.number}</div>
+                    <div className="font-mono text-xs text-muted-foreground">{r.number}</div>
                   </Td>
                   <Td>
                     <Link href={`/proyek/${r.project.id}`} className="underline decoration-border-control underline-offset-2 hover:decoration-foreground">
                       {r.project.name}
                     </Link>
-                    <div className="text-xs text-muted">{r.project.number}</div>
+                    <div className="text-xs text-muted-foreground">{r.project.number}</div>
                   </Td>
                   <Td>
                     <span className="mr-2 text-sm">v{r.latest_version_no}</span>
@@ -140,7 +140,7 @@ export function RabListPage() {
                   <Td className="tabular text-right whitespace-nowrap">
                     {formatMoney(r.grand_total, r.currency)}
                   </Td>
-                  <Td className="text-xs text-muted">{formatTanggalWaktu(r.updated_at)}</Td>
+                  <Td className="text-xs text-muted-foreground">{formatTanggalWaktu(r.updated_at)}</Td>
                 </tr>
               ))}
             </tbody>

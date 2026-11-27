@@ -14,7 +14,7 @@ export function Pagination({ page, pageSize, total, onPageChange }: PaginationPr
   const last = Math.min(page * pageSize, total);
 
   return (
-    <nav aria-label="Paginasi" className="flex items-center justify-between gap-3 text-sm text-muted">
+    <nav aria-label="Paginasi" className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
       <p>
         {total === 0 ? "Tidak ada data" : `${first}–${last} dari ${total.toLocaleString("id-ID")}`}
       </p>

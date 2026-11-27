@@ -111,17 +111,17 @@ export function AiAssistantCard({
   return (
     <Card title="Asisten AI">
       <div className="flex items-center gap-2 text-sm">
-        <Bot aria-hidden className="size-4 text-muted" />
+        <Bot aria-hidden className="size-4 text-muted-foreground" />
         {status.isPending ? (
-          <span className="text-muted">Memeriksa asisten AI…</span>
+          <span className="text-muted-foreground">Memeriksa asisten AI…</span>
         ) : status.isError ? (
           <span className="text-danger">{errorMessage(status.error)}</span>
         ) : (
           <StatusBadge tone={AI_STATE[status.data.state].tone}>{AI_STATE[status.data.state].label}</StatusBadge>
         )}
       </div>
-      {status.data && !ready && <p className="text-xs text-muted">{status.data.message}</p>}
-      <p className="text-xs text-muted">
+      {status.data && !ready && <p className="text-xs text-muted-foreground">{status.data.message}</p>}
+      <p className="text-xs text-muted-foreground">
         {status.data && `${aiProcessingNote(status.data)} `}Hasilnya draft untuk diperiksa;
         tidak ada yang masuk ke RAB tanpa konfirmasi Anda, dan AI tidak pernah menentukan harga.
       </p>
@@ -155,7 +155,7 @@ export function AiAssistantCard({
                 onSelect={setDocument}
               />
               {document?.kind === "xlsx" ? (
-                <p className="text-xs text-muted">Nilai sel XLSX dibaca langsung (rumus tidak dihitung); format angka otomatis.</p>
+                <p className="text-xs text-muted-foreground">Nilai sel XLSX dibaca langsung (rumus tidak dihitung); format angka otomatis.</p>
               ) : (
                 <Field label="Format angka di dokumen">
                   {(a) => (
@@ -166,7 +166,7 @@ export function AiAssistantCard({
                   )}
                 </Field>
               )}
-              <p className="text-xs text-muted">
+              <p className="text-xs text-muted-foreground">
                 Isi berkas diperlakukan sebagai data, bukan perintah. Dokumen panjang diproses per bagian; setiap baris hasil
                 menunjuk halaman dan baris sumbernya.
               </p>
@@ -204,7 +204,7 @@ export function AiAssistantCard({
         </div>
       )}
       {mayUseAi && !version.editable && (
-        <p className="text-xs text-muted">Asisten hanya dapat menambah item ke versi draft.</p>
+        <p className="text-xs text-muted-foreground">Asisten hanya dapat menambah item ke versi draft.</p>
       )}
 
       {runs.data && runs.data.length > 0 && (
@@ -214,7 +214,7 @@ export function AiAssistantCard({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs">
                   {AI_RUN_KIND[r.kind]}
-                  <span className="block text-muted">
+                  <span className="block text-muted-foreground">
                     {r.created_by.full_name} · {formatTanggalWaktu(r.created_at)}
                   </span>
                 </span>

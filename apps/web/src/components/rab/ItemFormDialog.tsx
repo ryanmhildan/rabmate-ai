@@ -284,7 +284,7 @@ function ItemForm({ item, currency = "IDR", onClose, onSubmit }: Omit<Props, "op
           {(a) => <Textarea rows={2} {...a} {...register("notes")} />}
         </Field>
       </div>
-      <p className="text-xs text-muted">Subtotal dihitung oleh server setelah disimpan.</p>
+      <p className="text-xs text-muted-foreground">Subtotal dihitung oleh server setelah disimpan.</p>
       <div className="flex justify-end gap-2 border-t border-border pt-4">
         <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
           Batal
@@ -311,12 +311,12 @@ function LinkedPriceBox({
     <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm sm:col-span-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
-          <div className="text-xs font-medium text-muted">Harga dari katalog (dikunci)</div>
+          <div className="text-xs font-medium text-muted-foreground">Harga dari katalog (dikunci)</div>
           <div className="tabular font-medium">
             {formatUnitPrice(linked.price, currency)}{" "}
-            <span className="text-xs font-normal text-muted">/ {linked.unit}</span>
+            <span className="text-xs font-normal text-muted-foreground">/ {linked.unit}</span>
           </div>
-          {linked.source && <div className="text-xs break-words text-muted">{linked.source}</div>}
+          {linked.source && <div className="text-xs break-words text-muted-foreground">{linked.source}</div>}
           {status && <StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
         </div>
         <Button variant="ghost" size="sm" onClick={onUnlink}>
@@ -324,7 +324,7 @@ function LinkedPriceBox({
           Lepas tautan
         </Button>
       </div>
-      <p className="mt-2 text-xs text-muted">
+      <p className="mt-2 text-xs text-muted-foreground">
         Harga dan sumber diambil server dari katalog saat disimpan. Satuan item harus sama dengan
         satuan katalog.
       </p>

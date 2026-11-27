@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderAs } from "@/test/render";
 import type { DashboardSummary } from "@/lib/types";
-import { DashboardPage, actionsFrom } from "./DashboardPage";
+import { DashboardPage, actionsFrom, statsFrom } from "./DashboardPage";
 
 const summary: DashboardSummary = {
   rab: { draft: 2, in_review: 1, approved: 3, approved_total: [{ currency: "IDR", total: "450000000.00", count: 3 }] },
@@ -33,7 +33,9 @@ function serve(data: DashboardSummary) {
       Promise.resolve(
         String(url).includes("/dashboard/summary")
           ? respond(data)
-          : respond({ status: "ok", version: "0.1.0", environment: "test", time: "2026-10-23T09:00:00+07:00", database: "ok", ai: "disabled" }),
+          : String(url).includes("/dashboard/")
+            ? respond([])
+            : respond({ status: "ok", version: "0.1.0", environment: "test", time: "2026-10-23T09:00:00+07:00", database: "ok", ai: "disabled" }),
       ),
     ),
   );
@@ -55,21 +57,37 @@ describe("actionsFrom", () => {
   });
 });
 
+describe("statsFrom", () => {
+  it("fills four cards from what the role may see, with hints from the same data", () => {
+    expect(statsFrom(summary).map((s) => [s.label, s.value, s.hint])).toEqual([
+      ["Total proyek", "4", "2 berjalan · 1 prospek"],
+      ["Sisa tagihan", expect.stringMatching(/125\.000\.000/), "2 invoice belum lunas"],
+      ["RAB menunggu approval", "1", "2 draft · 3 disetujui"],
+      ["Penawaran diterima", "1", "2 menunggu tanggapan klien"],
+    ]);
+  });
+
+  it("falls back to documents and clients when finance and RAB are hidden", () => {
+    const limited = { ...summary, billing: null, rab: null, quotations: null };
+    expect(statsFrom(limited).map((s) => s.label)).toEqual(["Total proyek", "Dokumen terbit", "Klien aktif"]);
+  });
+});
+
 describe("DashboardPage", () => {
-  it("lists what needs action and marks outstanding invoices as the key figure", async () => {
+  it("shows the summary cards and lists what needs action", async () => {
     serve(summary);
     renderAs([], <DashboardPage />);
 
-    const actions = await screen.findByRole("region", { name: "Perlu tindakan" });
-    const links = await within(actions).findAllByRole("link");
+    const cards = await screen.findByRole("region", { name: "Ringkasan" });
+    expect(await within(cards).findAllByRole("link")).toHaveLength(4);
+    expect(within(cards).getByRole("link", { name: /sisa tagihan/i })).toHaveAttribute("href", "/invoice?payment_state=unpaid");
+
+    const actions = screen.getByRole("region", { name: "Perlu tindakan" });
+    const links = within(actions).getAllByRole("link");
     expect(links[0]).toHaveTextContent("Invoice lewat jatuh tempo");
     expect(links[0]).toHaveAttribute("href", "/invoice?overdue=true");
-
-    const money = screen.getByRole("region", { name: "Keuangan" });
-    const mark = money.querySelector("mark");
-    expect(mark).toHaveTextContent(/125\.000\.000/);
-    // Only one stabilo figure on the screen.
-    expect(document.querySelectorAll("mark")).toHaveLength(1);
+    // Neutral theme: no highlighted figure any more.
+    expect(document.querySelector("mark")).toBeNull();
   });
 
   it("says so when nothing is waiting", async () => {

@@ -1,126 +1,110 @@
 # DESIGN.md: arah visual RABmate AI
 
-Arah ini dipilih pemilik produk pada 2026-11-27 ("Grafit & Stabilo"). Ia menggantikan "Tinta &
-Stabilo" (2026-10-23): kerangka dan motif stabilo tetap, warna tinta biru diganti grafit, dan
-navigasi serta alur kerja dirombak. Draf disusun agen dari empat konsep dan beberapa palet yang
-dipilih pemilik. Semua pekerjaan UI membaca berkas ini dulu, lalu menerapkan filter antislop di
-atasnya.
+Arah ini dipilih pemilik produk pada 2026-11-28: seluruh aplikasi mengikuti contoh dashboard yang
+ia berikan (gaya shadcn/ui, netral). Ia menggantikan "Grafit & Stabilo" (2026-11-27). Isi di
+bawah adalah transkripsi contoh itu ke RABmate; keputusan yang tidak ada di contoh ditandai dan
+dipilih pemilik: shadcn/ui dipasang sungguhan, stabilo dihapus, dan grafik dashboard menampilkan
+tagihan terhadap pembayaran. Semua pekerjaan UI membaca berkas ini dulu, lalu menerapkan filter
+antislop di atasnya.
 
 ## Identitas
 
 RABmate AI adalah alat kerja untuk menyusun RAB, mengelola harga bersumber, dan menerbitkan
 dokumen proyek (penawaran, invoice, SPK, BAST) bagi tim estimasi, proyek, dan keuangan di
-Indonesia. Layarnya padat angka uang, dan dokumen yang dihasilkannya dicetak atau dikirim ke
-klien.
+Indonesia. Layarnya padat angka uang.
 
 ## Kepribadian
 
-Presisi, tenang, dan bisa dipercaya, seperti meja kerja estimator: pensil grafit, kertas, dan
-stabilo kuning. Bukan "aplikasi teknologi", bukan dasbor futuristis.
+Netral, rapi, dan tenang seperti dasbor kerja modern: permukaan putih, garis tipis, teks hitam,
+dan abu-abu untuk keterangan. Tidak ada warna merek; warna hanya untuk status dan grafik.
 
 ## Bacaan desain dan dial
 
-Aplikasi kerja estimasi biaya dan dokumen untuk estimator, PM, approver, dan finance, bergaya
-kertas kerja yang tenang dan presisi.
+Aplikasi kerja estimasi biaya dan dokumen untuk estimator, PM, approver, dan finance, dalam
+bahasa visual shadcn/ui netral seperti contoh pemilik.
 
 **Dial: ENERGY 1 / RHYTHM 2 / MOTION 1**
 
-- ENERGY 1: layar kerja yang padat data; tampilan tidak boleh berteriak.
-- RHYTHM 2: konsisten, dengan variasi yang disengaja (satu titik fokus per layar, kartu
-  sekunder lebih kecil).
-- MOTION 1: hanya transisi hover dan fokus, ditambah indikator memuat yang memang menandai proses.
+- ENERGY 1: layar kerja padat data; tampilan tidak berteriak.
+- RHYTHM 2: kartu seragam, dengan satu bagian lebar (grafik) dan dua kolom di bawahnya.
+- MOTION 1: hanya transisi hover dan fokus, buka-tutup sidebar, dan indikator memuat.
 
 ## Motif identitas
 
-1. **Grafit.** Satu warna kerja netral untuk tombol utama, navigasi aktif, dan cincin fokus,
-   seperti pensil di atas kertas. Tidak ada warna merek lain di layar.
-2. **Stabilo pada angka yang menentukan.** Seperti estimator menyorot angka di RAB cetak, satu
-   angka terpenting di tiap layar diberi latar kuning stabilo: grand total RAB, total penawaran,
-   sisa tagihan invoice (total tagihan selama belum terbit), total dokumen terbit, dan sisa tagihan
-   di dashboard. Ini satu-satunya warna aksen. Komponennya `KeyFigure` (`components/ui/KeyFigure.tsx`).
+**Kartu bertajuk dengan ikon di kanan.** Setiap kartu ringkasan punya judul kecil di kiri dan ikon
+Lucide abu-abu di kanan, angka besar tabular, lalu satu baris keterangan abu-abu. Ini satu-satunya
+pola dekoratif; ikon harus relevan dengan angkanya.
 
 ## Palet
 
-Inti: grafit dan netral kertas. Aksen: stabilo kuning. Status (sukses, peringatan, bahaya) hanya
-untuk status. Semua pasangan teks lolos WCAG AA (diperiksa dengan `contrast-check.py` antislop;
-rasio di kolom terakhir, terang / gelap).
+Token warna mengikuti shadcn/ui "neutral" (OKLCH), terang dan gelap, sehingga komponen shadcn dan
+komponen lama RABmate memakai warna yang sama. Nama token RABmate yang lama (`surface`, `danger`,
+`border-control`) tetap ada sebagai alias ke token shadcn.
 
-| Peran | Terang | Gelap | Dipakai untuk | Kontras |
-|---|---|---|---|---|
-| Latar (kertas) | `#F5F5F3` | `#14191E` | Kanvas halaman | |
-| Permukaan | `#FFFFFF` | `#1B2229` | Kartu, tabel, dialog | |
-| Permukaan redup | `#ECECE8` | `#222A32` | Kepala tabel, hover, isian netral | |
-| Garis rambut | `#E0E0DC` | `#2C353E` | Pemisah kartu dan baris (dekoratif) | |
-| Garis kontrol | `#80868E` | `#6E7A86` | Batas input, checkbox, select | 3,4 / 3,7 (≥ 3:1) |
-| Teks | `#1E252C` | `#E9EDF1` | Teks utama | 14,2 / 15,0 |
-| Teks redup | `#5A636D` | `#9AA5B1` | Label, keterangan | 5,6 / 7,1 |
-| Grafit (utama) | `#2F3A45` | `#C3CDD8` | Tombol utama, navigasi aktif, cincin fokus | 10,6 / 11,0 |
-| Grafit hover | `#222B34` | `#D6DEE6` | Hover tombol utama | |
-| Teks di atas grafit | `#FFFFFF` | `#14191E` | Label tombol utama | 11,6 / 11,0 |
-| Grafit lembut | `#E6E9ED` | `#232C35` | Inisial avatar, ikon keadaan kosong | 9,5 / 8,8 |
-| Stabilo (aksen) | `#F5C02E` | `#F5C02E` | Latar satu angka terpenting per layar | |
-| Teks di atas stabilo | `#1E252C` | `#14191E` | Angka yang disorot | 9,2 / 10,5 |
-| Sukses | `#166534` / latar `#E7F3EA` | `#6EDC98` / `#13261C` | Disetujui, terbit, lunas | 6,3 / 9,4 |
-| Peringatan | `#9A3412` / latar `#FBEDE3` | `#FDBA74` / `#2B1D12` | Perlu perhatian (sengaja jingga, beda dari stabilo) | 6,4 / 9,7 |
-| Bahaya | `#B42318` / latar `#FBEAE8` | `#FCA5A5` / `#2E1616` | Galat, tolak, batal; tombol hapus | 5,7 / 8,9 |
+| Peran | Token shadcn | Terang | Gelap |
+|---|---|---|---|
+| Latar halaman | `--background` | putih | hampir hitam |
+| Kartu, tabel, dialog | `--card` | putih | abu sangat gelap |
+| Isian netral, kepala tabel | `--muted` | abu sangat terang | abu gelap |
+| Teks utama | `--foreground` | hampir hitam | hampir putih |
+| Teks keterangan | `--muted-foreground` | abu sedang | abu terang |
+| Tombol utama, navigasi aktif | `--primary` | hampir hitam | hampir putih |
+| Garis | `--border`, `--input` | abu terang | putih transparan |
+| Bahaya | `--destructive` | merah | merah terang |
+
+Status sukses dan peringatan (hijau, jingga) tetap dari palet RABmate karena shadcn tidak
+memilikinya; keduanya hanya untuk badge status. Semua pasangan teks lolos WCAG AA.
 
 Aturan pakai:
 
-- Stabilo: paling banyak satu per layar, hanya untuk angka atau fakta penentu. Tidak untuk
-  tombol, ikon, garis, latar kartu, atau hiasan. Dua pengecualian yang disengaja: di halaman
-  masuk stabilo menandai frasa inti produk ("satu tempat"), dan teks yang diseleksi pengguna
-  memakai stabilo transparan seperti coretan stabilo sungguhan.
-- Sidebar adalah "sampul" grafit buku kerja: latar `#1E252C` (gelap `#0D1115`), teks `#EEF0F2`,
-  teks redup `#AEB6BF`. Halaman aktif tampil sebagai tab kertas (`#F5F5F3`, teks `#2F3A45`); di
-  tema gelap tab aktif memakai grafit terang `#C3CDD8` dengan teks `#14191E`.
-- Tautan: karena grafit hampir sewarna teks, tautan di dalam teks selalu bergaris bawah. Warna
-  saja tidak boleh menjadi satu-satunya penanda tautan.
-- Grafit: paling banyak satu tombol utama per tampilan; tombol lain sekunder atau ghost.
-- Tanpa gradien, glow, latar grid, atau glassmorphism.
+- Tombol utama paling banyak satu per tampilan; tombol lain `outline`, `secondary`, atau `ghost`.
+- Tanpa gradien, glow, latar grid, atau glassmorphism. Satu pengecualian: isian area grafik
+  memudar ke transparan supaya volume pembayaran terbaca tanpa menutupi garis tagihan.
+- Tautan di dalam teks bergaris bawah, karena warna tautan sama dengan teks.
 
 ## Tipografi
 
-**Plus Jakarta Sans** (Tokotype, lisensi OFL), dirancang untuk identitas kota Jakarta: huruf
-lokal yang lebar, terbuka, dan jelas untuk layar padat. Bobot 400 (teks), 500 (label), 600
-(judul bagian), 700 (judul halaman dan angka penentu). Angka uang selalu tabular agar kolom rata.
-Ukuran judul mengecil di ponsel.
+**Plus Jakarta Sans** tetap dipakai (contoh tidak menentukan huruf). Bobot 400 untuk teks, 500
+untuk judul kartu dan label, 600 untuk judul halaman dan angka ringkasan. Angka uang selalu
+tabular.
 
 ## Bentuk dan kedalaman
 
-- Radius: 6px untuk kontrol (tombol, input), 10px untuk kartu dan dialog. Bentuk pil hanya untuk
-  badge status.
-- Bayangan: hanya untuk lapisan yang melayang (menu, dialog, toast, palet perintah). Kartu tetap
-  datar dengan garis rambut.
-- Header menempel solid, tanpa blur.
+- Radius mengikuti shadcn: `--radius` 0,625rem; kartu `rounded-xl`, kontrol `rounded-md`.
+- Kartu memakai garis tipis dan bayangan sangat halus (`shadow-sm`) seperti contoh.
+- Header menempel solid dengan garis bawah, tinggi 64px.
+- Garis input (`--input`) lebih gelap dari bawaan shadcn agar batas kolom isian terlihat (3:1).
 
-## Navigasi dan alur kerja
+## Tata letak dan navigasi
 
-- **Menu dikelompokkan per tahap kerja**, bukan sebelas menu setara:
+- **Sidebar shadcn yang bisa diciutkan** jadi deret ikon (tombol di header, atau Ctrl+B). Di ponsel
+  sidebar menjadi laci. Menu dikelompokkan per tahap kerja:
   - Dashboard
   - Kerja: Proyek, RAB, Approval
   - Penjualan: Penawaran, Invoice & Pembayaran
   - Lapangan: SPK & BAST
   - Referensi: Katalog Harga, Klien, Dokumen
-  - Pengaturan (di bawah, terpisah)
-  Label kelompok kecil dan redup; menu tetap tampil semua, tanpa lipatan.
-- **Palet perintah (Ctrl+K / Cmd+K)**: cari proyek, RAB, klien, dan dokumen terbit, lalu lompat ke
-  sana; juga perintah umum seperti "Buat proyek" dan "Buat RAB". Bisa dibuka dari tombol cari di
-  header untuk pengguna tanpa papan ketik.
-- **RAB diedit langsung di tabel.** Volume dan harga satuan diubah di sel; Enter menyimpan, Esc
-  membatalkan, Tab pindah sel. Dialog item tetap ada untuk isian lengkap (spesifikasi, sumber
-  harga). Total dihitung server setelah simpan, bukan di browser.
-- **Langkah berikutnya selalu tampil** di layar detail (RAB, penawaran, SPK, invoice) sebagai satu
-  baris dengan satu tombol, misalnya "RAB disetujui. Buat penawaran". Hanya ditampilkan bila
-  pengguna punya izin untuk langkah itu.
-- **Ponsel**: tabel lebar berubah menjadi daftar kartu per baris; target sentuh minimal 44px;
-  sidebar menjadi laci.
+  - Bawah: Pengaturan. Menu akun (nama, peran, tema, keluar) ada di avatar header.
+- **Header**: tombol sidebar, judul halaman (di dashboard: "Selamat datang kembali, <nama depan>"),
+  lalu di kanan tombol cari (palet perintah Ctrl+K) dan avatar inisial pengguna.
+- **Dashboard** mengikuti contoh: empat kartu ringkasan, grafik area "Tagihan dan pembayaran"
+  enam bulan, lalu dua kolom "Proyek berjalan" (progres tahap) dan "Aktivitas terakhir".
+  "Perlu tindakan" tetap ada di bawah kartu ringkasan karena itu inti kerja harian.
+- Halaman lain memakai kartu, tabel, badge, dan tombol yang sama.
+
+## Data yang ditampilkan harus nyata
+
+- Keterangan di kartu ringkasan berasal dari data (misalnya "3 berjalan · 2 prospek"), bukan
+  perbandingan "+2 dari bulan lalu" yang tidak tersedia.
+- Progres proyek adalah jumlah tahap alur kerja yang sudah selesai (RAB disetujui, penawaran
+  diterima, SPK terbit, BAST akhir terbit, lunas), bukan perkiraan persentase pekerjaan.
+- Avatar memakai inisial nama; aplikasi tidak menyimpan foto pengguna.
+- Tidak ada tombol notifikasi karena fiturnya belum ada.
 
 ## Tema
 
-Terang dan gelap sama-sama didukung, dengan pilihan Ikuti sistem / Terang / Gelap. Tidak ada
-alasan produk untuk memaksakan satu tema.
+Terang dan gelap, dengan pilihan Ikuti sistem / Terang / Gelap di menu pengguna.
 
 ## Ikon
 
-Tetap Lucide (sudah dipakai di seluruh kode). Setiap ikon harus relevan dengan isinya; bila tidak
-ada yang relevan, tanpa ikon.
+Lucide, relevan dengan isinya; bila tidak ada yang relevan, tanpa ikon.

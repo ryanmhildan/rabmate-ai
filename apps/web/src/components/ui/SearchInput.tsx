@@ -32,7 +32,7 @@ export function SearchInput({
     <div className="relative w-full sm:max-w-xs">
       <Search
         aria-hidden
-        className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted"
+        className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
       />
       <input
         type="search"
@@ -41,7 +41,7 @@ export function SearchInput({
         placeholder={placeholder}
         maxLength={100}
         onChange={(event) => setDraft(event.target.value)}
-        className="h-11 w-full rounded-md border border-border-control bg-surface pr-3 pl-8 text-base placeholder:text-muted focus:border-primary sm:h-9 sm:text-sm"
+        className="h-11 w-full rounded-md border border-input bg-transparent pr-3 pl-8 text-base shadow-xs placeholder:text-muted-foreground focus:border-primary sm:h-9 sm:text-sm"
       />
     </div>
   );

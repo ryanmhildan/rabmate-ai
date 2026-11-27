@@ -97,19 +97,19 @@ export function LetterheadCard() {
               className="mx-auto h-auto max-h-48 w-auto max-w-full"
             />
           </div>
-          <figcaption className="text-xs text-muted">
+          <figcaption className="text-xs text-muted-foreground">
             {current.filename} · {current.width_px} × {current.height_px} px · {formatBytes(current.size_bytes)}
             {" · "}diunggah {formatTanggalWaktu(current.uploaded_at)}
             {current.uploaded_by ? ` oleh ${current.uploaded_by.full_name}` : ""}
           </figcaption>
         </figure>
       ) : (
-        <p className="rounded-md border border-dashed border-border px-3 py-4 text-sm text-muted">
+        <p className="rounded-md border border-dashed border-border px-3 py-4 text-sm text-muted-foreground">
           Belum ada kop surat. PDF memakai kop teks dari Profil perusahaan.
         </p>
       )}
 
-      <p className="text-xs text-muted">
+      <p className="text-xs text-muted-foreground">
         PNG atau JPEG, maksimal 2 MB, lebar minimal 600 piksel dan lebih lebar daripada tingginya. Kop
         dicetak selebar halaman di halaman pertama setiap PDF (RAB, penawaran, invoice, SPK, BAST) dan
         menggantikan nama, alamat, kontak, NPWP, serta tagline, jadi pastikan data itu sudah ada di
@@ -150,7 +150,7 @@ export function LetterheadCard() {
           )}
         </div>
       ) : (
-        <p className="text-sm text-muted">Hanya Owner/Admin yang dapat mengubah kop surat.</p>
+        <p className="text-sm text-muted-foreground">Hanya Owner/Admin yang dapat mengubah kop surat.</p>
       )}
 
       <ConfirmDialog

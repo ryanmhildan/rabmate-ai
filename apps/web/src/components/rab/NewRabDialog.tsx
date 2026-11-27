@@ -111,7 +111,7 @@ function NewRabForm({ onClose, project }: Omit<Props, "open">) {
       <Field label="Judul RAB" error={errors.title?.message} required hint="Mis. RAB Struktur Tahap 1">
         {(a) => <Input autoFocus {...a} {...register("title")} />}
       </Field>
-      <p className="text-xs text-muted">Pajak awal mengikuti konfigurasi pajak proyek (bila ada).</p>
+      <p className="text-xs text-muted-foreground">Pajak awal mengikuti konfigurasi pajak proyek (bila ada).</p>
       <div className="flex justify-end gap-2 border-t border-border pt-4">
         <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
           Batal

@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+import uuid
 from collections.abc import Sequence
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
-from sqlalchemy import Row, func, select
+from sqlalchemy import Date, Row, Select, func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import RequestContext, require
@@ -25,9 +26,10 @@ from app.modules.billing.models import (
 )
 from app.modules.clients.models import Client
 from app.modules.documents.models import DocumentStatus, IssuedDocument
+from app.modules.identity.models import User
 from app.modules.identity.permissions import Permission
-from app.modules.projects.models import Project, ProjectStatus
-from app.modules.rab.models import RabStatus, RabVersion
+from app.modules.projects.models import Project, ProjectMember, ProjectStatus
+from app.modules.rab.models import RabDocument, RabStatus, RabVersion
 from app.modules.workorders.models import Bast, BastKind, Spk
 
 router = APIRouter(
@@ -340,3 +342,223 @@ def summary(
             else None
         ),
     )
+
+
+# --------------------------------------------------------------------------- billing trend
+
+TREND_MONTHS = 6
+
+
+class TrendPoint(BaseModel):
+    month: date  # first day of the month
+    invoiced: Decimal
+    received: Decimal
+
+
+class CurrencyTrend(BaseModel):
+    currency: str
+    points: list[TrendPoint]
+
+
+@router.get(
+    "/billing-trend",
+    response_model=list[CurrencyTrend],
+    summary="Tagihan terbit dan pembayaran diterima per bulan (6 bulan terakhir)",
+)
+def billing_trend(
+    ctx: RequestContext = Depends(require(Permission.FINANCE_READ)),
+    db: Session = Depends(get_db),
+) -> list[CurrencyTrend]:
+    """One series per currency (never mixed), busiest first; months without activity are 0."""
+    org_id = ctx.organization_id
+    months = month_starts(today(), TREND_MONTHS)
+    start = months[0]
+    invoice_month = func.date_trunc("month", Invoice.issue_date).cast(Date)
+    invoiced = db.execute(
+        select(Invoice.currency, invoice_month, func.sum(Invoice.grand_total))
+        .where(
+            Invoice.organization_id == org_id,
+            Invoice.status == DocStatus.ISSUED,
+            Invoice.issue_date >= start,
+        )
+        .group_by(Invoice.currency, invoice_month)
+    ).all()
+    payment_month = func.date_trunc("month", Payment.payment_date).cast(Date)
+    received = db.execute(
+        select(Payment.currency, payment_month, func.sum(Payment.amount))
+        .where(
+            Payment.organization_id == org_id,
+            Payment.status == PaymentStatus.RECORDED,
+            Payment.payment_date >= start,
+        )
+        .group_by(Payment.currency, payment_month)
+    ).all()
+
+    table: dict[str, dict[date, list[Decimal]]] = {}
+    for column, rows in ((0, invoiced), (1, received)):
+        for currency, month, total in rows:
+            cells = table.setdefault(currency, {m: [Decimal(0), Decimal(0)] for m in months})
+            cells[month][column] += total
+    series = [
+        CurrencyTrend(
+            currency=currency,
+            points=[TrendPoint(month=m, invoiced=v[0], received=v[1]) for m, v in cells.items()],
+        )
+        for currency, cells in table.items()
+    ]
+    return sorted(series, key=lambda s: -sum(p.invoiced + p.received for p in s.points))
+
+
+def month_starts(day: date, count: int) -> list[date]:
+    """The first day of the month of `day` and of the `count - 1` months before it, oldest first."""
+    year, month = day.year, day.month
+    starts = []
+    for _ in range(count):
+        starts.append(date(year, month, 1))
+        year, month = (year, month - 1) if month > 1 else (year - 1, 12)
+    return starts[::-1]
+
+
+# --------------------------------------------------------------------------- active projects
+
+ACTIVE_PROJECTS_LIMIT = 5
+MEMBERS_SHOWN = 4
+
+# The order a project moves through RABmate; progress is how many of these are done.
+STAGES = ("RAB disetujui", "Penawaran diterima", "SPK terbit", "BAST akhir terbit", "Lunas")
+
+
+class MemberBrief(BaseModel):
+    user_id: uuid.UUID
+    full_name: str
+
+
+class ActiveProject(BaseModel):
+    id: uuid.UUID
+    number: str
+    name: str
+    client_name: str | None
+    end_date: date | None
+    members: list[MemberBrief]
+    members_total: int
+    stages_done: int
+    stages_total: int
+    next_stage: str | None
+
+
+@router.get(
+    "/active-projects",
+    response_model=list[ActiveProject],
+    summary="Proyek berjalan dengan tahap alur kerjanya",
+)
+def active_projects(
+    ctx: RequestContext = Depends(require(Permission.PROJECTS_READ)),
+    db: Session = Depends(get_db),
+) -> list[ActiveProject]:
+    """Active projects, nearest deadline first. Progress counts completed workflow stages, so it
+    is a fact about issued documents, not an estimate of the work done."""
+    org_id = ctx.organization_id
+    projects = (
+        db.execute(
+            select(Project)
+            .where(Project.organization_id == org_id, Project.status == ProjectStatus.ACTIVE)
+            .order_by(Project.end_date.asc().nulls_last(), Project.created_at.desc())
+            .limit(ACTIVE_PROJECTS_LIMIT)
+        )
+        .unique()
+        .scalars()
+        .all()
+    )
+    if not projects:
+        return []
+    ids = [p.id for p in projects]
+
+    def with_any(query: Select[uuid.UUID]) -> set[uuid.UUID]:
+        return set(db.execute(query.distinct()).scalars().all())
+
+    rab_approved = with_any(
+        select(RabDocument.project_id)
+        .join(RabVersion, RabVersion.rab_id == RabDocument.id)
+        .where(
+            RabDocument.organization_id == org_id,
+            RabDocument.project_id.in_(ids),
+            RabVersion.status == RabStatus.APPROVED,
+        )
+    )
+    quotation_accepted = with_any(
+        select(Quotation.project_id).where(
+            Quotation.organization_id == org_id,
+            Quotation.project_id.in_(ids),
+            Quotation.status == DocStatus.ISSUED,
+            Quotation.client_response == ClientResponse.ACCEPTED,
+        )
+    )
+    spk_issued = with_any(
+        select(Spk.project_id).where(
+            Spk.organization_id == org_id, Spk.project_id.in_(ids), Spk.status == DocStatus.ISSUED
+        )
+    )
+    final_bast = with_any(
+        select(Spk.project_id)
+        .join(Bast, Bast.spk_id == Spk.id)
+        .where(
+            Spk.organization_id == org_id,
+            Spk.project_id.in_(ids),
+            Bast.kind == BastKind.FINAL,
+            Bast.status == DocStatus.ISSUED,
+        )
+    )
+    invoiced = with_any(
+        select(Invoice.project_id).where(
+            Invoice.organization_id == org_id,
+            Invoice.project_id.in_(ids),
+            Invoice.status == DocStatus.ISSUED,
+        )
+    )
+    unpaid = with_any(
+        select(Invoice.project_id).where(
+            Invoice.organization_id == org_id,
+            Invoice.project_id.in_(ids),
+            Invoice.status == DocStatus.ISSUED,
+            Invoice.amount_paid < Invoice.grand_total,
+        )
+    )
+    members = db.execute(
+        select(ProjectMember.project_id, User.id, User.full_name)
+        .join(User, User.id == ProjectMember.user_id)
+        .where(ProjectMember.project_id.in_(ids))
+        .order_by(ProjectMember.created_at)
+    ).all()
+    by_project: dict[uuid.UUID, list[MemberBrief]] = {}
+    for project_id, user_id, full_name in members:
+        by_project.setdefault(project_id, []).append(
+            MemberBrief(user_id=user_id, full_name=full_name)
+        )
+
+    result = []
+    for project in projects:
+        done = [
+            project.id in rab_approved,
+            project.id in quotation_accepted,
+            project.id in spk_issued,
+            project.id in final_bast,
+            project.id in invoiced and project.id not in unpaid,
+        ]
+        # Stages are sequential: count up to the first one not yet reached.
+        reached = next((i for i, ok in enumerate(done) if not ok), len(done))
+        team = by_project.get(project.id, [])
+        result.append(
+            ActiveProject(
+                id=project.id,
+                number=project.number,
+                name=project.name,
+                client_name=project.client.name if project.client else None,
+                end_date=project.end_date,
+                members=team[:MEMBERS_SHOWN],
+                members_total=len(team),
+                stages_done=reached,
+                stages_total=len(STAGES),
+                next_stage=STAGES[reached] if reached < len(STAGES) else None,
+            )
+        )
+    return result

@@ -198,11 +198,11 @@ export function QuotationDetail() {
               )}
               <KeyFigure label="Total" value={formatMoney(q.grand_total, q.currency)} />
             </dl>
-            <p className="text-xs text-muted">Nilai disalin dari RAB yang disetujui dan tidak dapat diubah di sini.</p>
+            <p className="text-xs text-muted-foreground">Nilai disalin dari RAB yang disetujui dan tidak dapat diubah di sini.</p>
           </Card>
           <Card title="Penerima">
             <p className="text-sm font-medium">{q.client?.name ?? "-"}</p>
-            <p className="text-xs text-muted">
+            <p className="text-xs text-muted-foreground">
               {q.project.number} · {q.project.name}
             </p>
           </Card>
@@ -353,23 +353,23 @@ function QuotationText({ quotation: q }: { quotation: Quotation }) {
         ([title, text]) =>
           text && (
             <div key={title} className="text-sm">
-              <p className="text-xs text-muted">{title}</p>
+              <p className="text-xs text-muted-foreground">{title}</p>
               <p className="whitespace-pre-wrap">{text}</p>
             </div>
           ),
       )}
-      {q.response_note && <p className="text-xs text-muted">Catatan tanggapan klien: {q.response_note}</p>}
+      {q.response_note && <p className="text-xs text-muted-foreground">Catatan tanggapan klien: {q.response_note}</p>}
     </Card>
   );
 }
 
 function TermsTable({ quotation: q, onInvoiced }: { quotation: Quotation; onInvoiced: (invoice: Invoice) => void }) {
   const [creating, setCreating] = useState<string | null>(null);
-  if (q.payment_terms.length === 0) return <p className="text-sm text-muted">Belum ada jadwal pembayaran.</p>;
+  if (q.payment_terms.length === 0) return <p className="text-sm text-muted-foreground">Belum ada jadwal pembayaran.</p>;
   return (
     <div className="space-y-2 overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm" aria-label="Jadwal pembayaran">
-        <thead className="text-left text-xs text-muted">
+        <thead className="text-left text-xs text-muted-foreground">
           <tr>
             <th className="py-1 pr-2">Termin</th>
             <th className="py-1 pr-2 text-right">Porsi</th>
@@ -385,7 +385,7 @@ function TermsTable({ quotation: q, onInvoiced }: { quotation: Quotation; onInvo
             <tr key={t.id} className="border-t border-border align-top">
               <td className="py-1.5 pr-2">
                 <div className="font-medium">{t.name}</div>
-                {t.description && <div className="text-xs text-muted">{t.description}</div>}
+                {t.description && <div className="text-xs text-muted-foreground">{t.description}</div>}
               </td>
               <td className="py-1.5 pr-2 text-right tabular">{t.percent ? formatPercent(t.percent) : "Nilai tetap"}</td>
               <td className="py-1.5 pr-2 text-right tabular whitespace-nowrap">{formatMoney(t.amount, q.currency)}</td>
@@ -418,7 +418,7 @@ function TermsTable({ quotation: q, onInvoiced }: { quotation: Quotation; onInvo
                     Buat invoice
                   </Button>
                 ) : (
-                  <span className="text-xs text-muted">-</span>
+                  <span className="text-xs text-muted-foreground">-</span>
                 )}
               </td>
             </tr>
@@ -426,7 +426,7 @@ function TermsTable({ quotation: q, onInvoiced }: { quotation: Quotation; onInvo
         </tbody>
       </table>
       {q.status === "issued" && !q.client_response && (
-        <p className="text-xs text-muted">Invoice termin dapat dibuat setelah penawaran dicatat diterima klien.</p>
+        <p className="text-xs text-muted-foreground">Invoice termin dapat dibuat setelah penawaran dicatat diterima klien.</p>
       )}
     </div>
   );
@@ -434,7 +434,7 @@ function TermsTable({ quotation: q, onInvoiced }: { quotation: Quotation; onInvo
 
 function BackLink() {
   return (
-    <Link href="/penawaran" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
+    <Link href="/penawaran" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke daftar penawaran
     </Link>

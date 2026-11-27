@@ -109,13 +109,13 @@ export function QuotationsPage() {
                     <Link href={`/penawaran/${x.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                       {x.number}
                     </Link>
-                    <div className="text-xs text-muted">
+                    <div className="text-xs text-muted-foreground">
                       {x.rab.number} v{x.rab_version_no}
                     </div>
                   </Td>
                   <Td>
                     {x.subject}
-                    <div className="text-xs text-muted">{x.project.name}</div>
+                    <div className="text-xs text-muted-foreground">{x.project.name}</div>
                   </Td>
                   <Td>{x.client?.name ?? "-"}</Td>
                   <Td className="text-right tabular whitespace-nowrap">{formatMoney(x.grand_total, x.currency)}</Td>

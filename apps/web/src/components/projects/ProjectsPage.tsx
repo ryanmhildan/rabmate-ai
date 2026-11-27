@@ -139,13 +139,13 @@ export function ProjectsPage() {
                     <Link href={`/proyek/${p.id}`} className="font-medium text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                       {p.name}
                     </Link>
-                    <div className="text-xs text-muted">{p.number}</div>
+                    <div className="text-xs text-muted-foreground">{p.number}</div>
                   </Td>
                   <Td>{p.client?.name ?? "-"}</Td>
                   <Td>{PROJECT_TYPE[p.project_type]}</Td>
                   <Td className="text-xs">
                     {p.start_date ? formatTanggal(p.start_date) : "-"}
-                    {p.end_date && <div className="text-muted">s.d. {formatTanggal(p.end_date)}</div>}
+                    {p.end_date && <div className="text-muted-foreground">s.d. {formatTanggal(p.end_date)}</div>}
                   </Td>
                   <Td className="tabular text-right">
                     {formatMoney(p.budget_amount, p.currency)}

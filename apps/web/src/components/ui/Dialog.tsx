@@ -37,7 +37,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
       onClick={(event) => {
         if (event.target === ref.current) onClose(); // backdrop click
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${size === "xl" ? "max-w-5xl" : size === "lg" ? "max-w-2xl" : "max-w-lg"} rounded-lg border border-border bg-surface p-0 text-foreground shadow-xl backdrop:bg-black/40`}
+      className={`m-auto w-[calc(100%-2rem)] ${size === "xl" ? "max-w-5xl" : size === "lg" ? "max-w-2xl" : "max-w-lg"} rounded-xl border bg-popover p-0 text-popover-foreground shadow-xl backdrop:bg-black/40`}
     >
       {open && (
         <div className="flex max-h-[85vh] flex-col">
@@ -46,13 +46,13 @@ export function Dialog({ open, onClose, title, description, children, footer, si
               <h2 id={titleId} className="text-base font-semibold">
                 {title}
               </h2>
-              {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
+              {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
             </div>
             <button
               type="button"
               aria-label="Tutup"
               onClick={onClose}
-              className="-mt-1.5 -mr-2 grid size-11 shrink-0 place-items-center rounded-md text-muted hover:bg-surface-muted hover:text-foreground sm:size-9"
+              className="-mt-1.5 -mr-2 grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
             >
               <X aria-hidden className="size-4" />
             </button>

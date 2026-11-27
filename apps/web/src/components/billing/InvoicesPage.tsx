@@ -157,11 +157,11 @@ function InvoiceList() {
                     <Link href={`/invoice/${x.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                       {x.number ?? "(belum bernomor)"}
                     </Link>
-                    <div className="text-xs text-muted">{x.kind === "term" ? "Termin" : "Manual"}</div>
+                    <div className="text-xs text-muted-foreground">{x.kind === "term" ? "Termin" : "Manual"}</div>
                   </Td>
                   <Td>
                     {x.title}
-                    <div className="text-xs text-muted">{x.client.name}</div>
+                    <div className="text-xs text-muted-foreground">{x.client.name}</div>
                   </Td>
                   <Td className="text-right tabular whitespace-nowrap">{formatMoney(x.grand_total, x.currency)}</Td>
                   <Td className="text-right tabular whitespace-nowrap">
@@ -237,7 +237,7 @@ function NewInvoiceForm({ onClose }: { onClose: () => void }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <FormError message={formError} />
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         Untuk tagihan di luar jadwal termin. Klien dan pajak diambil dari proyek; baris tagihan diisi
         setelah dibuat.
       </p>
@@ -284,7 +284,7 @@ function PaymentList() {
   const items = list.data?.items ?? [];
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         Pembayaran dicatat dari halaman invoice. Pembayaran tidak dapat diubah atau dihapus; kesalahan
         dibatalkan dengan alasan dan alokasinya dilepas.
       </p>
@@ -317,7 +317,7 @@ function PaymentList() {
               </Td>
               <Td className="text-xs">
                 {PAYMENT_METHOD[p.method]}
-                {p.reference && <div className="text-muted">{p.reference}</div>}
+                {p.reference && <div className="text-muted-foreground">{p.reference}</div>}
               </Td>
               <Td className="text-xs">
                 {p.allocations.map((a) => (
@@ -333,7 +333,7 @@ function PaymentList() {
                 <StatusBadge tone={p.status === "recorded" ? "success" : "danger"}>
                   {p.status === "recorded" ? "Tercatat" : "Dibatalkan"}
                 </StatusBadge>
-                {p.void_reason && <div className="mt-1 text-xs text-muted">“{p.void_reason}”</div>}
+                {p.void_reason && <div className="mt-1 text-xs text-muted-foreground">“{p.void_reason}”</div>}
               </Td>
               <Td className="text-right">
                 {canWrite && p.status === "recorded" && (

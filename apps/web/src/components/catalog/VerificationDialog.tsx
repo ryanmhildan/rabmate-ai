@@ -63,11 +63,11 @@ function VerificationForm({
     <div className="space-y-4">
       <FormError message={error} />
       <dl className="grid grid-cols-3 gap-2 rounded-md bg-surface-muted p-3 text-sm">
-        <dt className="text-muted">Harga</dt>
+        <dt className="text-muted-foreground">Harga</dt>
         <dd className="tabular col-span-2">
           {formatUnitPrice(observation.price, observation.currency)} / {observation.unit}
         </dd>
-        <dt className="text-muted">Sumber</dt>
+        <dt className="text-muted-foreground">Sumber</dt>
         <dd className="col-span-2 break-words">
           {[observation.supplier?.name, observation.source_reference, observation.source_url]
             .filter(Boolean)

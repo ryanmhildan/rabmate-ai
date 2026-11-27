@@ -58,7 +58,7 @@ export function ProjectMembers({
 
   return (
     <Card title="Anggota proyek">
-      {rows.length === 0 && <p className="text-sm text-muted">Belum ada anggota.</p>}
+      {rows.length === 0 && <p className="text-sm text-muted-foreground">Belum ada anggota.</p>}
       <ul className="space-y-2">
         {rows.map((row) => (
           <li key={row.user_id} className="flex items-center gap-2 text-sm">
@@ -90,7 +90,7 @@ export function ProjectMembers({
                 </Button>
               </>
             ) : (
-              <span className="text-xs text-muted">{ROLE_LABEL[row.role]}</span>
+              <span className="text-xs text-muted-foreground">{ROLE_LABEL[row.role]}</span>
             )}
           </li>
         ))}

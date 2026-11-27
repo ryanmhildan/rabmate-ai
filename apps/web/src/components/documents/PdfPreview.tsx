@@ -70,7 +70,7 @@ export function PdfPreviewDialog({
       size="xl"
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1 text-sm text-muted">
+          <div className="flex items-center gap-1 text-sm text-muted-foreground">
             <Button
               variant="ghost"
               size="sm"
@@ -189,7 +189,7 @@ function PdfViewer({
   return (
     <div ref={frame} className="-mx-5 -my-4 min-h-64 bg-surface-muted px-3 py-4 sm:px-5">
       {state.status === "loading" && (
-        <p role="status" className="flex items-center justify-center gap-2 py-16 text-sm text-muted">
+        <p role="status" className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
           <Loader2 aria-hidden className="size-4 animate-spin" />
           Menyiapkan pratinjau…
         </p>
@@ -197,7 +197,7 @@ function PdfViewer({
       {state.status === "error" && (
         <div role="alert" className="space-y-3 py-12 text-center text-sm">
           <p className="font-medium text-danger">Pratinjau gagal dimuat.</p>
-          <p className="text-muted">{state.message}</p>
+          <p className="text-muted-foreground">{state.message}</p>
           <Button variant="secondary" size="sm" onClick={onRetry}>
             Coba lagi
           </Button>

@@ -132,7 +132,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
-      className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl rounded-lg border border-border bg-surface p-0 text-foreground shadow-xl backdrop:bg-black/40"
+      className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl rounded-xl border bg-popover p-0 text-popover-foreground shadow-xl backdrop:bg-black/40"
     >
       {open && <PaletteBody onClose={onClose} />}
     </dialog>
@@ -219,7 +219,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex max-h-[70vh] flex-col">
       <div className="flex items-center gap-2 border-b border-border px-4">
-        <Search aria-hidden className="size-4 shrink-0 text-muted" />
+        <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         <input
           autoFocus
           role="combobox"
@@ -234,9 +234,9 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
             setActive(0);
           }}
           onKeyDown={onKeyDown}
-          className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted"
+          className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
-        <kbd className="hidden rounded border border-border-control px-1.5 text-xs text-muted sm:inline">Esc</kbd>
+        <kbd className="hidden rounded border border-border-control px-1.5 text-xs text-muted-foreground sm:inline">Esc</kbd>
       </div>
 
       <ul id={listId} role="listbox" aria-label="Hasil" className="overflow-y-auto p-2">
@@ -248,7 +248,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
           return (
             <li key={entry.id} role="presentation">
               {header && (
-                <p role="presentation" className="px-2 pt-2 pb-1 text-xs font-medium text-muted">
+                <p role="presentation" className="px-2 pt-2 pb-1 text-xs font-medium text-muted-foreground">
                   {header}
                 </p>
               )}
@@ -263,16 +263,16 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
                   selected ? "bg-surface-muted" : "",
                 ].join(" ")}
               >
-                <Icon aria-hidden className="size-4 shrink-0 text-muted" />
+                <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate">{entry.label}</span>
-                {entry.hint && <span className="max-w-[45%] truncate text-xs text-muted">{entry.hint}</span>}
+                {entry.hint && <span className="max-w-[45%] truncate text-xs text-muted-foreground">{entry.hint}</span>}
               </div>
             </li>
           );
         })}
       </ul>
 
-      <p aria-live="polite" className="border-t border-border px-4 py-2 text-xs text-muted">
+      <p aria-live="polite" className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
         {trimmed.length > 0 && trimmed.length < MIN_QUERY
           ? `Ketik minimal ${MIN_QUERY} huruf untuk mencari data.`
           : searching

@@ -102,7 +102,7 @@ export function TermsEditor({
   return (
     <div className="space-y-3">
       <FormError message={error} />
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span>Isi cepat:</span>
         {PRESETS.map((preset) => (
           <Button key={preset.label} size="sm" variant="secondary" onClick={() => setRows(preset.rows.map((r) => ({ ...r })))}>
@@ -110,7 +110,7 @@ export function TermsEditor({
           </Button>
         ))}
       </div>
-      <p className="text-xs text-muted">
+      <p className="text-xs text-muted-foreground">
         Persentase dihitung dari nilai sebelum pajak; termin bernilai tetap juga sebelum pajak. Pajak
         dibagi proporsional. Semua persen harus berjumlah 100%, dan campuran nilai tetap harus tepat
         sama dengan nilai sebelum pajak.

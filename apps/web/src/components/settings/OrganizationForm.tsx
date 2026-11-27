@@ -31,7 +31,7 @@ export function OrganizationSettings() {
     queryKey: ["organization"],
     queryFn: () => api.get<Organization>("/organizations/current"),
   });
-  if (org.isPending) return <p className="text-sm text-muted">Memuat profil perusahaan…</p>;
+  if (org.isPending) return <p className="text-sm text-muted-foreground">Memuat profil perusahaan…</p>;
   if (org.isError) return <FormError message={errorMessage(org.error)} />;
   return <OrganizationForm key={org.data.updated_at} organization={org.data} />;
 }
@@ -73,7 +73,7 @@ function OrganizationForm({ organization }: { organization: Organization }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         Identitas ini dipakai pada dokumen (RAB, penawaran, invoice). Jangan isi data legal yang
         belum pasti.
       </p>
@@ -111,7 +111,7 @@ function OrganizationForm({ organization }: { organization: Organization }) {
           </Button>
         </div>
       ) : (
-        <p className="text-xs text-muted">Hanya Owner/Admin yang dapat mengubah profil perusahaan.</p>
+        <p className="text-xs text-muted-foreground">Hanya Owner/Admin yang dapat mengubah profil perusahaan.</p>
       )}
     </form>
   );

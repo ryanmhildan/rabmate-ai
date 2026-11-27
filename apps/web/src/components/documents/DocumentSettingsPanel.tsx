@@ -62,7 +62,7 @@ export function DocumentSettingsPanel() {
   });
   return (
     <div className="space-y-5">
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         Nama, alamat, kontak, dan NPWP perusahaan diambil dari <strong>Profil perusahaan</strong>, kecuali bila kop
         surat gambar diunggah. Kolom yang kosong tidak dicetak, jadi tidak ada data yang dikarang. Perubahan template
         tidak mengubah dokumen yang sudah terbit.
@@ -70,7 +70,7 @@ export function DocumentSettingsPanel() {
       {/* Its own card and endpoint: uploading a kop never resets unsaved edits in the form below. */}
       <LetterheadCard />
       {settings.isPending ? (
-        <p className="text-sm text-muted">Memuat template…</p>
+        <p className="text-sm text-muted-foreground">Memuat template…</p>
       ) : settings.isError ? (
         <p className="text-sm text-danger">{errorMessage(settings.error)}</p>
       ) : (
@@ -165,7 +165,7 @@ export function DocumentSettingsForm({ settings }: { settings: DocumentSettings 
           </Field>
         </Card>
         <Card title="Ketentuan SPK & BAST">
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             Disalin ke draft SPK/BAST baru dan masih dapat diubah per dokumen. Isi hanya ketentuan yang sudah disepakati;
             aplikasi tidak menambahkan klausul hukum atau kondisi serah terima.
           </p>
@@ -177,7 +177,7 @@ export function DocumentSettingsForm({ settings }: { settings: DocumentSettings 
           </Field>
         </Card>
         <Card title="Informasi pembayaran">
-          <p className="text-xs text-muted">Dicetak pada invoice sebagai tujuan pembayaran.</p>
+          <p className="text-xs text-muted-foreground">Dicetak pada invoice sebagai tujuan pembayaran.</p>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Bank" error={errors.payment_bank_name?.message}>
               {(a) => <Input {...a} {...register("payment_bank_name")} />}
@@ -198,7 +198,7 @@ export function DocumentSettingsForm({ settings }: { settings: DocumentSettings 
           </Button>
         </div>
       ) : (
-        <p className="text-sm text-muted">Hanya Owner/Admin yang dapat mengubah template dokumen.</p>
+        <p className="text-sm text-muted-foreground">Hanya Owner/Admin yang dapat mengubah template dokumen.</p>
       )}
     </form>
   );

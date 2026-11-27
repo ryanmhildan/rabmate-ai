@@ -106,7 +106,7 @@ export function AiReviewDialog({
   });
   return (
     <Dialog open={runId !== null} onClose={onClose} title="Tinjau hasil asisten AI" size="xl">
-      {run.isPending && <p className="text-sm text-muted">Memuat hasil…</p>}
+      {run.isPending && <p className="text-sm text-muted-foreground">Memuat hasil…</p>}
       {run.isError && <p className="text-sm text-danger">{errorMessage(run.error)}</p>}
       {run.data && (
         <ReviewForm
@@ -205,7 +205,7 @@ function ReviewForm({
   const result = run.result;
   return (
     <div className="space-y-4 text-sm">
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <StatusBadge tone={AI_RUN_STATUS[run.status].tone}>{AI_RUN_STATUS[run.status].label}</StatusBadge>
         <span>{AI_RUN_KIND[run.kind]}</span>
         <span>· model {run.model ?? "-"}</span>
@@ -319,14 +319,14 @@ function ReviewForm({
                 />
               )}
               {item && "source_excerpt" in item && item.source_excerpt && (
-                <p className="font-mono text-[11px] text-muted">
+                <p className="font-mono text-[11px] text-muted-foreground">
                   {sourceLocation(item)}: {item.source_excerpt}
                 </p>
               )}
               {item && "total" in item && item.total && (
-                <p className="text-xs text-muted">Jumlah tertulis di dokumen: {formatMoney(item.total, currency)}</p>
+                <p className="text-xs text-muted-foreground">Jumlah tertulis di dokumen: {formatMoney(item.total, currency)}</p>
               )}
-              {item?.specification && <p className="text-xs text-muted">Spesifikasi: {item.specification}</p>}
+              {item?.specification && <p className="text-xs text-muted-foreground">Spesifikasi: {item.specification}</p>}
               {item && item.warnings.length > 0 && (
                 <ul className="space-y-0.5 text-xs text-warning">
                   {item.warnings.map((w) => (
@@ -366,7 +366,7 @@ function TextList({ title, items, tone }: { title: string; items: string[]; tone
   if (items.length === 0) return null;
   return (
     <div>
-      <p className="text-xs font-medium text-muted">{title}</p>
+      <p className="text-xs font-medium text-muted-foreground">{title}</p>
       <ul className={`list-disc space-y-0.5 pl-5 text-xs ${tone === "warning" ? "text-warning" : ""}`}>
         {items.map((t) => (
           <li key={t}>{t}</li>
@@ -380,7 +380,7 @@ function DataUsed({ run }: { run: AiRun }) {
   return (
     <details className="rounded-md border border-border px-3 py-2 text-xs">
       <summary className="cursor-pointer font-medium">Data yang dipakai AI</summary>
-      <div className="mt-2 space-y-2 text-muted">
+      <div className="mt-2 space-y-2 text-muted-foreground">
         {run.context.project && (
           <p>
             Proyek {run.context.project.number} · {run.context.project.name} ({run.context.project.project_type_label}

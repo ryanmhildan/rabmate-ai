@@ -72,7 +72,7 @@ function IssueForm({ endpoint, summary, points = DEFAULT_POINTS, onClose, onIssu
         </Link>
       )}
       <div>{summary}</div>
-      <ul className="list-disc space-y-1 pl-5 text-muted">
+      <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
         {points.map((point) => (
           <li key={point}>{point}</li>
         ))}

@@ -99,7 +99,7 @@ export function CatalogItemDetail() {
         <Card title="Harga terverifikasi terakhir">
           <PriceWithStatus observation={item.prices.latest_verified} />
           {!item.prices.latest_verified && (
-            <p className="text-xs text-muted">Belum ada harga yang diverifikasi untuk item ini.</p>
+            <p className="text-xs text-muted-foreground">Belum ada harga yang diverifikasi untuk item ini.</p>
           )}
         </Card>
         <Card title="Harga terbaru">
@@ -124,7 +124,7 @@ export function CatalogItemDetail() {
       <section className="space-y-2">
         <div className="flex items-baseline justify-between">
           <h2 className="text-sm font-semibold">Riwayat harga</h2>
-          <span className="text-xs text-muted">
+          <span className="text-xs text-muted-foreground">
             Riwayat tidak pernah ditimpa; harga baru ditambahkan sebagai entri baru.
           </span>
         </div>
@@ -222,26 +222,26 @@ function ObservationRow({
     <tr className="align-top hover:bg-surface-muted/50">
       <Td className="whitespace-nowrap">
         {formatTanggal(o.observed_at)}
-        <div className="text-xs text-muted">{OBSERVATION_SOURCE[o.source_type]}</div>
+        <div className="text-xs text-muted-foreground">{OBSERVATION_SOURCE[o.source_type]}</div>
       </Td>
       <Td className="text-right tabular whitespace-nowrap">
         {formatUnitPrice(o.price, o.currency)}
-        <div className="text-xs text-muted">/ {o.unit}</div>
+        <div className="text-xs text-muted-foreground">/ {o.unit}</div>
       </Td>
       <Td className="max-w-xs">
         <div className="space-y-0.5 text-sm break-words">
           {o.supplier && <div>{o.supplier.name}</div>}
-          {o.source_reference && <div className="text-xs text-muted">{o.source_reference}</div>}
+          {o.source_reference && <div className="text-xs text-muted-foreground">{o.source_reference}</div>}
           <SourceLink url={o.source_url} />
           {!o.supplier && !o.source_reference && !o.source_url && (
             <div className="text-xs text-danger">Tanpa sumber</div>
           )}
           {o.observed_specification && (
-            <div className="text-xs text-muted">Spesifikasi sumber: {o.observed_specification}</div>
+            <div className="text-xs text-muted-foreground">Spesifikasi sumber: {o.observed_specification}</div>
           )}
         </div>
       </Td>
-      <Td className="text-xs text-muted">
+      <Td className="text-xs text-muted-foreground">
         {o.valid_from || o.valid_until ? (
           <div className={expired ? "text-warning" : undefined}>
             {o.valid_from ? formatTanggal(o.valid_from) : "…"} – {o.valid_until ? formatTanggal(o.valid_until) : "…"}
@@ -255,11 +255,11 @@ function ObservationRow({
       <Td>
         <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
         {o.verified_by && o.verified_at && (
-          <div className="mt-1 text-xs text-muted">
+          <div className="mt-1 text-xs text-muted-foreground">
             {o.verified_by.full_name} · {formatTanggalWaktu(o.verified_at)}
           </div>
         )}
-        {o.verification_note && <div className="mt-0.5 text-xs text-muted">“{o.verification_note}”</div>}
+        {o.verification_note && <div className="mt-0.5 text-xs text-muted-foreground">“{o.verification_note}”</div>}
       </Td>
       <Td className="text-right">
         {canVerify && o.verification_status !== "rejected" && (
@@ -281,7 +281,7 @@ function ObservationRow({
 
 function BackLink() {
   return (
-    <Link href="/katalog-harga" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
+    <Link href="/katalog-harga" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke katalog harga
     </Link>
@@ -291,7 +291,7 @@ function BackLink() {
 function Info({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs text-muted">{label}</dt>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="mt-0.5">{children}</dd>
     </div>
   );

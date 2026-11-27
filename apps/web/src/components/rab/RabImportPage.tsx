@@ -131,7 +131,7 @@ function ImportFlow({ rabId, versionNo }: { rabId: string; versionNo: number }) 
               <TemplateLink format="xlsx" label="Template Excel (.xlsx)" />
               <TemplateLink format="csv" label="Template CSV" />
             </div>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
+            <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
               <li>
                 Kolom wajib: <strong>nama</strong>, <strong>volume</strong>, <strong>satuan</strong>.
                 Harga satuan boleh kosong.
@@ -220,9 +220,9 @@ export function RabImportPreview({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-sm">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card shadow-sm px-4 py-3 text-sm">
         <span className="font-medium break-all">{job.filename}</span>
-        <span className="text-muted">{job.row_count} baris</span>
+        <span className="text-muted-foreground">{job.row_count} baris</span>
         <StatusBadge tone="success">{`${job.valid_count} valid`}</StatusBadge>
         {job.error_count > 0 && <StatusBadge tone="danger">{`${job.error_count} bermasalah`}</StatusBadge>}
         {job.status === "committed" && <StatusBadge tone="success">Tersimpan</StatusBadge>}
@@ -306,7 +306,7 @@ function PreviewRow({ row }: { row: ImportRow }) {
   const type = d.item_type && d.item_type in RAB_ITEM_TYPE ? RAB_ITEM_TYPE[d.item_type as RabItemType] : null;
   return (
     <tr className={`align-top ${row.valid ? "" : "bg-danger-soft/40"}`}>
-      <Td className="tabular text-muted">{row.row}</Td>
+      <Td className="tabular text-muted-foreground">{row.row}</Td>
       <Td>
         {row.valid ? (
           <StatusBadge tone="success">Ditambahkan</StatusBadge>
@@ -316,7 +316,7 @@ function PreviewRow({ row }: { row: ImportRow }) {
       </Td>
       <Td>
         <div className="font-medium">{d.name ?? "-"}</div>
-        <div className="text-xs text-muted">{[d.code, d.category, type].filter(Boolean).join(" · ")}</div>
+        <div className="text-xs text-muted-foreground">{[d.code, d.category, type].filter(Boolean).join(" · ")}</div>
       </Td>
       <Td className="text-right tabular whitespace-nowrap">
         {d.quantity ? `${formatQuantity(d.quantity)} ${d.unit ?? ""}` : "-"}
@@ -353,7 +353,7 @@ function BackLink({ id, versionNo }: { id: string; versionNo?: number }) {
   return (
     <Link
       href={versionNo ? `/rab/${id}?v=${versionNo}` : `/rab/${id}`}
-      className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0"
+      className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground sm:min-h-0"
     >
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke RAB

@@ -53,7 +53,7 @@ function RabQueue() {
   return (
     <Card title="RAB">
       {queue.isSuccess && queue.data.length === 0 ? (
-        <p className="text-sm text-muted">Tidak ada RAB yang menunggu persetujuan.</p>
+        <p className="text-sm text-muted-foreground">Tidak ada RAB yang menunggu persetujuan.</p>
       ) : (
         <Table label="Antrian approval RAB">
           <thead>
@@ -80,7 +80,7 @@ function RabQueue() {
                   >
                     {entry.title}
                   </Link>
-                  <div className="font-mono text-xs text-muted">
+                  <div className="font-mono text-xs text-muted-foreground">
                     {entry.number} · v{entry.version_no}
                   </div>
                 </Td>
@@ -88,7 +88,7 @@ function RabQueue() {
                 <Td className="text-xs">
                   {entry.submitted_by?.full_name ?? "-"}
                   {entry.submitted_at && (
-                    <div className="text-muted">{formatTanggalWaktu(entry.submitted_at)}</div>
+                    <div className="text-muted-foreground">{formatTanggalWaktu(entry.submitted_at)}</div>
                   )}
                 </Td>
                 <Td className="tabular text-right">{formatMoney(entry.grand_total, entry.currency)}</Td>
@@ -186,7 +186,7 @@ function DocumentQueue() {
   return (
     <Card title="Dokumen (penawaran, invoice, SPK, BAST)">
       {!pending && !failed && rows.length === 0 ? (
-        <p className="text-sm text-muted">Tidak ada dokumen yang menunggu persetujuan.</p>
+        <p className="text-sm text-muted-foreground">Tidak ada dokumen yang menunggu persetujuan.</p>
       ) : (
         <Table label="Antrian approval dokumen">
           <thead>
@@ -210,7 +210,7 @@ function DocumentQueue() {
                   <Link href={row.href} className="font-medium text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                     {row.title}
                   </Link>
-                  <div className="font-mono text-xs text-muted">{row.number ?? "Belum bernomor"}</div>
+                  <div className="font-mono text-xs text-muted-foreground">{row.number ?? "Belum bernomor"}</div>
                 </Td>
                 <Td className="text-xs">{row.type}</Td>
                 <Td>{row.project}</Td>

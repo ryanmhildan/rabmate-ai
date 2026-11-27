@@ -140,7 +140,7 @@ export function InvoiceDetail() {
           {inv.editable ? <InvoiceForm invoice={inv} onSaved={saved} /> : <InvoiceLines invoice={inv} />}
           <Card title="Pembayaran">
             {inv.allocations.length === 0 ? (
-              <p className="text-sm text-muted">
+              <p className="text-sm text-muted-foreground">
                 {inv.status === "issued" ? "Belum ada pembayaran tercatat." : "Pembayaran dicatat setelah invoice terbit."}
               </p>
             ) : (
@@ -148,10 +148,10 @@ export function InvoiceDetail() {
                 {inv.allocations.map((a) => (
                   <li key={a.payment_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <div>
-                      <span className={`tabular font-medium ${a.payment_status === "void" ? "line-through text-muted" : ""}`}>
+                      <span className={`tabular font-medium ${a.payment_status === "void" ? "line-through text-muted-foreground" : ""}`}>
                         {formatMoney(a.amount, inv.currency)}
                       </span>{" "}
-                      <span className="text-xs text-muted">
+                      <span className="text-xs text-muted-foreground">
                         {formatTanggal(a.payment_date)} · {PAYMENT_METHOD[a.method]}
                         {a.reference && ` · ${a.reference}`}
                       </span>
@@ -189,7 +189,7 @@ export function InvoiceDetail() {
                 <KeyFigure label="Total tagihan" value={formatMoney(inv.grand_total, inv.currency)} />
               )}
             </dl>
-            <dl className="space-y-1 border-t border-border pt-2 text-xs text-muted">
+            <dl className="space-y-1 border-t border-border pt-2 text-xs text-muted-foreground">
               <div>Klien: {inv.client.name}</div>
               <div>
                 Proyek: {inv.project.number} · {inv.project.name}
@@ -414,7 +414,7 @@ function InvoiceForm({ invoice, onSaved }: { invoice: Invoice; onSaved: (inv: In
           {(a) => <Textarea rows={2} {...a} {...register("notes")} />}
         </Field>
         <div className="flex items-center justify-between">
-          <p className="text-xs text-muted">Jumlah per baris dan total dihitung server setelah disimpan.</p>
+          <p className="text-xs text-muted-foreground">Jumlah per baris dan total dihitung server setelah disimpan.</p>
           <Button type="submit" size="sm" loading={isSubmitting} disabled={!isDirty}>
             Simpan
           </Button>
@@ -427,7 +427,7 @@ function InvoiceForm({ invoice, onSaved }: { invoice: Invoice; onSaved: (inv: In
 function InvoiceLines({ invoice, bare = false }: { invoice: Invoice; bare?: boolean }) {
   const table = (
     <table className="w-full text-sm" aria-label="Baris invoice">
-      <thead className="text-left text-xs text-muted">
+      <thead className="text-left text-xs text-muted-foreground">
         <tr>
           <th className="py-1 pr-2">Uraian</th>
           <th className="py-1 pr-2 text-right">Volume</th>
@@ -453,14 +453,14 @@ function InvoiceLines({ invoice, bare = false }: { invoice: Invoice; bare?: bool
   return (
     <Card title="Isi invoice">
       {table}
-      {invoice.notes && <p className="text-sm whitespace-pre-wrap text-muted">{invoice.notes}</p>}
+      {invoice.notes && <p className="text-sm whitespace-pre-wrap text-muted-foreground">{invoice.notes}</p>}
     </Card>
   );
 }
 
 function BackLink() {
   return (
-    <Link href="/invoice" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
+    <Link href="/invoice" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke daftar invoice
     </Link>

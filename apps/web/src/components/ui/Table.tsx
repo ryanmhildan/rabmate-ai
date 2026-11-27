@@ -35,7 +35,7 @@ export function Table({ children, label, stack = true }: TableProps) {
   });
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+    <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
       <table
         ref={ref}
         aria-label={label}
@@ -52,7 +52,7 @@ export function Th({ className = "", ...props }: ThHTMLAttributes<HTMLTableCellE
   return (
     <th
       scope="col"
-      className={`border-b border-border bg-surface-muted px-3 py-2.5 text-left text-xs font-semibold text-muted ${className}`}
+      className={`border-b px-3 py-2.5 text-left text-xs font-medium text-muted-foreground ${className}`}
       {...props}
     />
   );
@@ -82,7 +82,7 @@ export function SkeletonRows({ columns, rows = 5 }: { columns: number; rows?: nu
 export function TableMessage({ columns, children }: { columns: number; children: ReactNode }) {
   return (
     <tr>
-      <td colSpan={columns} className="px-3 py-10 text-center text-sm text-muted">
+      <td colSpan={columns} className="px-3 py-10 text-center text-sm text-muted-foreground">
         {children}
       </td>
     </tr>

@@ -137,7 +137,7 @@ export function BastDetail() {
             <div className="space-y-3 text-sm">
               <Party role="Yang menyerahkan (pelaksana)" name={bast.delivered_by_name} title={bast.delivered_by_title} />
               <Party role={`Yang menerima (${bast.client.name})`} name={bast.received_by_name} title={bast.received_by_title} />
-              <p className="text-xs text-muted">Nama diisi pengguna. Aplikasi tidak membuat tanda tangan atau stempel.</p>
+              <p className="text-xs text-muted-foreground">Nama diisi pengguna. Aplikasi tidak membuat tanda tangan atau stempel.</p>
             </div>
           </Card>
           <ApprovalTimeline approvals={bast.approvals} />
@@ -349,7 +349,7 @@ function BastForm({
     <Card title="Isi BAST">
       <form onSubmit={submit} noValidate className="space-y-4">
         <FormError message={formError} />
-        <p className="text-xs text-muted">
+        <p className="text-xs text-muted-foreground">
           Catat hanya pekerjaan/barang yang benar-benar diserahkan. Untuk diajukan: tanggal serah terima, nama kedua pihak,
           dan minimal satu baris.
         </p>
@@ -428,7 +428,7 @@ function BastForm({
                   />
                 </div>
                 {linked && (
-                  <p className="text-xs text-muted">
+                  <p className="text-xs text-muted-foreground">
                     Kontrak {formatQuantity(linked.contract_quantity)} {linked.unit} · sudah diserahkan{" "}
                     {formatQuantity(linked.delivered_quantity)} · sisa {formatQuantity(linked.remaining_quantity)}
                   </p>
@@ -461,7 +461,7 @@ function BastForm({
           {(a) => <Textarea rows={2} {...a} {...register("notes")} />}
         </Field>
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs text-muted">Volume diperiksa server terhadap sisa kontrak saat disimpan, diajukan, dan diterbitkan.</p>
+          <p className="text-xs text-muted-foreground">Volume diperiksa server terhadap sisa kontrak saat disimpan, diajukan, dan diterbitkan.</p>
           <Button type="submit" size="sm" loading={isSubmitting} disabled={!isDirty}>
             Simpan
           </Button>
@@ -477,17 +477,17 @@ function BastText({ bast, contract }: { bast: Bast; contract: ContractItemProgre
     <Card title="Isi BAST">
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
         <div>
-          <dt className="text-xs text-muted">Tanggal serah terima</dt>
+          <dt className="text-xs text-muted-foreground">Tanggal serah terima</dt>
           <dd>{bast.handover_date ? formatTanggal(bast.handover_date) : "-"}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted">Lokasi</dt>
+          <dt className="text-xs text-muted-foreground">Lokasi</dt>
           <dd>{bast.location ?? "-"}</dd>
         </div>
       </dl>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[480px] text-sm" aria-label="Baris BAST">
-          <thead className="text-left text-xs text-muted">
+          <thead className="text-left text-xs text-muted-foreground">
             <tr>
               <th className="py-1 pr-2">Uraian</th>
               <th className="py-1 pr-2 text-right">Volume</th>
@@ -501,7 +501,7 @@ function BastText({ bast, contract }: { bast: Bast; contract: ContractItemProgre
                 <tr key={i.id} className="border-t border-border align-top">
                   <td className="py-1.5 pr-2">
                     {i.description}
-                    <div className="text-xs text-muted">{linked ? `Item kontrak no. ${linked.no}` : i.rab_item_id ? "Item kontrak" : "Di luar rincian kontrak"}</div>
+                    <div className="text-xs text-muted-foreground">{linked ? `Item kontrak no. ${linked.no}` : i.rab_item_id ? "Item kontrak" : "Di luar rincian kontrak"}</div>
                   </td>
                   <td className="py-1.5 pr-2 text-right tabular whitespace-nowrap">
                     {formatQuantity(i.quantity)} {i.unit}
@@ -520,7 +520,7 @@ function BastText({ bast, contract }: { bast: Bast; contract: ContractItemProgre
         ([title, text]) =>
           text && (
             <div key={title} className="text-sm">
-              <p className="text-xs text-muted">{title}</p>
+              <p className="text-xs text-muted-foreground">{title}</p>
               <p className="whitespace-pre-wrap">{text}</p>
             </div>
           ),
@@ -532,10 +532,10 @@ function BastText({ bast, contract }: { bast: Bast; contract: ContractItemProgre
 function Party({ role, name, title }: { role: string; name: string | null; title: string | null }) {
   return (
     <div>
-      <p className="text-xs text-muted">{role}</p>
+      <p className="text-xs text-muted-foreground">{role}</p>
       <p>
-        {name ?? <span className="text-muted">Belum diisi</span>}
-        {title && <span className="text-muted">, {title}</span>}
+        {name ?? <span className="text-muted-foreground">Belum diisi</span>}
+        {title && <span className="text-muted-foreground">, {title}</span>}
       </p>
     </div>
   );
@@ -543,7 +543,7 @@ function Party({ role, name, title }: { role: string; name: string | null; title
 
 function BackLink() {
   return (
-    <Link href="/spk-bast?tab=bast" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
+    <Link href="/spk-bast?tab=bast" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke daftar BAST
     </Link>

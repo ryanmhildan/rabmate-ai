@@ -102,7 +102,7 @@ function PaymentForm({ invoice, onClose, onRecorded }: { invoice: Invoice } & Om
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <FormError message={formError} />
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         Invoice <strong className="text-foreground">{invoice.number}</strong> · sisa tagihan{" "}
         <strong className="tabular text-foreground">{formatMoney(invoice.outstanding, invoice.currency)}</strong>. Catat
         hanya pembayaran yang benar-benar diterima (sesuai bukti transfer/kuitansi).

@@ -78,7 +78,7 @@ function ExternalSearchBanner() {
   });
   if (!status.data || status.data.configured) return null;
   return (
-    <div className="flex items-start gap-2 rounded-md border border-border bg-surface-muted px-3 py-2 text-sm text-muted">
+    <div className="flex items-start gap-2 rounded-md border border-border bg-surface-muted px-3 py-2 text-sm text-muted-foreground">
       <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
       <span>{status.data.message}</span>
     </div>
@@ -231,7 +231,7 @@ function CatalogItemsPanel() {
                       <Link href={`/katalog-harga/${item.id}`} className="font-medium text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                         {item.name}
                       </Link>
-                      <div className="text-xs text-muted">
+                      <div className="text-xs text-muted-foreground">
                         {[item.code, item.brand, `per ${item.unit}`, RAB_ITEM_TYPE[item.item_type]]
                           .filter(Boolean)
                           .join(" · ")}
@@ -246,7 +246,7 @@ function CatalogItemsPanel() {
                       {showLatest ? (
                         <PriceWithStatus observation={latest} />
                       ) : (
-                        <span className="text-xs text-muted">{latest ? "Sama" : "-"}</span>
+                        <span className="text-xs text-muted-foreground">{latest ? "Sama" : "-"}</span>
                       )}
                     </Td>
                     <Td className="text-right tabular">{item.prices.observation_count}</Td>

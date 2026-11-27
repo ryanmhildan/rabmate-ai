@@ -111,7 +111,7 @@ export function SuppliersPanel() {
                   <Td className="font-medium">{supplier.name}</Td>
                   <Td>
                     <div>{supplier.contact_person ?? "-"}</div>
-                    <div className="text-xs text-muted">{supplier.phone ?? supplier.email ?? ""}</div>
+                    <div className="text-xs text-muted-foreground">{supplier.phone ?? supplier.email ?? ""}</div>
                   </Td>
                   <Td>{supplier.city ?? "-"}</Td>
                   <Td>

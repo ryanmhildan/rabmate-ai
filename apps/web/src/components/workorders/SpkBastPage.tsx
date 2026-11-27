@@ -159,11 +159,11 @@ function SpkList() {
                 <Link href={`/spk-bast/spk/${x.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                   {x.number ?? "Draft"}
                 </Link>
-                <div className="text-xs text-muted">{x.quotation.number}</div>
+                <div className="text-xs text-muted-foreground">{x.quotation.number}</div>
               </Td>
               <Td>
                 {x.title}
-                <div className="text-xs text-muted">{x.project.name}</div>
+                <div className="text-xs text-muted-foreground">{x.project.name}</div>
               </Td>
               <Td>{x.client.name}</Td>
               <Td className="text-right tabular whitespace-nowrap">{formatMoney(x.contract_value, x.currency)}</Td>
@@ -273,11 +273,11 @@ function BastList() {
                 <Link href={`/spk-bast/bast/${x.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                   {x.number ?? "Draft"}
                 </Link>
-                <div className="text-xs text-muted">{x.spk.number}</div>
+                <div className="text-xs text-muted-foreground">{x.spk.number}</div>
               </Td>
               <Td>
                 {x.title}
-                <div className="text-xs text-muted">
+                <div className="text-xs text-muted-foreground">
                   {x.project.name} · {x.item_count} baris
                 </div>
               </Td>

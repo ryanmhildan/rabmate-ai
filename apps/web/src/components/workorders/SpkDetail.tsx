@@ -136,7 +136,7 @@ export function SpkDetail() {
               )}
               <Row label="Nilai kontrak" value={formatMoney(spk.contract_value, spk.currency)} strong />
             </dl>
-            <p className="text-xs text-muted">
+            <p className="text-xs text-muted-foreground">
               Disalin dari penawaran {spk.quotation.number} ({spk.rab.number} v{spk.rab_version_no}) dan tidak dapat diubah di sini.
             </p>
           </Card>
@@ -144,7 +144,7 @@ export function SpkDetail() {
             <div className="space-y-3 text-sm">
               <Party role="Pemberi kerja" party={spk.client.name} name={spk.client_signatory_name} title={spk.client_signatory_title} />
               <Party role="Pelaksana" party={null} name={spk.company_signatory_name} title={spk.company_signatory_title} />
-              <p className="text-xs text-muted">
+              <p className="text-xs text-muted-foreground">
                 Nama penanda tangan diisi pengguna dan dicetak di bawah ruang tanda tangan. Aplikasi tidak membuat tanda
                 tangan atau stempel.
               </p>
@@ -285,7 +285,7 @@ function SpkForm({ spk, onSaved }: { spk: Spk; onSaved: (s: Spk) => void }) {
     <Card title="Isi SPK">
       <form onSubmit={submit} noValidate className="space-y-4">
         <FormError message={formError} />
-        <p className="text-xs text-muted">
+        <p className="text-xs text-muted-foreground">
           Untuk diajukan, isi tanggal mulai, lingkup pekerjaan, dan nama penanda tangan kedua pihak.
         </p>
         <Field label="Judul pekerjaan" error={errors.title?.message} required>
@@ -349,18 +349,18 @@ function SpkText({ spk }: { spk: Spk }) {
     <Card title="Isi SPK">
       <dl className="grid gap-3 text-sm sm:grid-cols-3">
         <div>
-          <dt className="text-xs text-muted">Tanggal SPK</dt>
+          <dt className="text-xs text-muted-foreground">Tanggal SPK</dt>
           <dd>{spk.issue_date ? formatTanggal(spk.issue_date) : "Belum terbit"}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted">Jangka waktu</dt>
+          <dt className="text-xs text-muted-foreground">Jangka waktu</dt>
           <dd>
             {spk.start_date ? formatTanggal(spk.start_date) : "-"}
             {spk.end_date && ` s.d. ${formatTanggal(spk.end_date)}`}
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-muted">Lokasi</dt>
+          <dt className="text-xs text-muted-foreground">Lokasi</dt>
           <dd>{spk.location ?? "-"}</dd>
         </div>
       </dl>
@@ -368,7 +368,7 @@ function SpkText({ spk }: { spk: Spk }) {
         ([title, text]) =>
           text && (
             <div key={title} className="text-sm">
-              <p className="text-xs text-muted">{title}</p>
+              <p className="text-xs text-muted-foreground">{title}</p>
               <p className="whitespace-pre-wrap">{text}</p>
             </div>
           ),
@@ -387,12 +387,12 @@ function ContractProgress({ spk }: { spk: Spk }) {
   const issued = spk.status === "issued" || spk.status === "void";
   return (
     <Card title={issued ? "Volume kontrak & serah terima" : "Rincian volume pekerjaan"}>
-      {progress.isPending && <p className="text-sm text-muted">Memuat…</p>}
+      {progress.isPending && <p className="text-sm text-muted-foreground">Memuat…</p>}
       {progress.isError && <p className="text-sm text-danger">{errorMessage(progress.error)}</p>}
       {progress.data && (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-sm" aria-label="Volume kontrak">
-            <thead className="text-left text-xs text-muted">
+            <thead className="text-left text-xs text-muted-foreground">
               <tr>
                 <th className="py-1 pr-2">No</th>
                 <th className="py-1 pr-2">Uraian</th>
@@ -409,10 +409,10 @@ function ContractProgress({ spk }: { spk: Spk }) {
             <tbody>
               {progress.data.items.map((row) => (
                 <tr key={row.rab_item_id} className="border-t border-border">
-                  <td className="py-1.5 pr-2 text-xs text-muted">{row.no}</td>
+                  <td className="py-1.5 pr-2 text-xs text-muted-foreground">{row.no}</td>
                   <td className="py-1.5 pr-2">
                     {row.name}
-                    {row.code && <span className="ml-1 font-mono text-xs text-muted">{row.code}</span>}
+                    {row.code && <span className="ml-1 font-mono text-xs text-muted-foreground">{row.code}</span>}
                   </td>
                   <td className="py-1.5 pr-2 text-right tabular whitespace-nowrap">
                     {formatQuantity(row.contract_quantity)} {row.unit}
@@ -420,7 +420,7 @@ function ContractProgress({ spk }: { spk: Spk }) {
                   {issued && (
                     <>
                       <td className="py-1.5 pr-2 text-right tabular">{formatQuantity(row.delivered_quantity)}</td>
-                      <td className="py-1.5 pr-2 text-right tabular text-muted">{formatQuantity(row.pending_quantity)}</td>
+                      <td className="py-1.5 pr-2 text-right tabular text-muted-foreground">{formatQuantity(row.pending_quantity)}</td>
                       <td className="py-1.5 text-right font-medium tabular">{formatQuantity(row.remaining_quantity)}</td>
                     </>
                   )}
@@ -429,7 +429,7 @@ function ContractProgress({ spk }: { spk: Spk }) {
             </tbody>
           </table>
           {issued && (
-            <p className="mt-2 text-xs text-muted">
+            <p className="mt-2 text-xs text-muted-foreground">
               “Diserahkan” hanya menghitung BAST yang sudah terbit; “Dalam proses” adalah BAST draft/review/disetujui.
             </p>
           )}
@@ -446,9 +446,9 @@ function SpkBastList({ spkId }: { spkId: string }) {
   });
   return (
     <Card title="BAST untuk SPK ini">
-      {list.isPending && <p className="text-sm text-muted">Memuat…</p>}
+      {list.isPending && <p className="text-sm text-muted-foreground">Memuat…</p>}
       {list.isError && <p className="text-sm text-danger">{errorMessage(list.error)}</p>}
-      {list.data && list.data.items.length === 0 && <p className="text-sm text-muted">Belum ada BAST.</p>}
+      {list.data && list.data.items.length === 0 && <p className="text-sm text-muted-foreground">Belum ada BAST.</p>}
       {list.data && list.data.items.length > 0 && (
         <ul className="divide-y divide-border text-sm">
           {list.data.items.map((b) => (
@@ -458,7 +458,7 @@ function SpkBastList({ spkId }: { spkId: string }) {
                   {b.number ?? "Draft"}
                 </Link>{" "}
                 {b.title}
-                <span className="block text-xs text-muted">
+                <span className="block text-xs text-muted-foreground">
                   {BAST_KIND[b.kind]} · {b.handover_date ? formatTanggal(b.handover_date) : "tanggal belum diisi"}
                 </span>
               </span>
@@ -472,11 +472,11 @@ function SpkBastList({ spkId }: { spkId: string }) {
 }
 
 function TermsSummary({ spk }: { spk: Spk }) {
-  if (spk.payment_terms.length === 0) return <p className="text-sm text-muted">Penawaran tidak memiliki jadwal pembayaran.</p>;
+  if (spk.payment_terms.length === 0) return <p className="text-sm text-muted-foreground">Penawaran tidak memiliki jadwal pembayaran.</p>;
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[480px] text-sm" aria-label="Jadwal pembayaran">
-        <thead className="text-left text-xs text-muted">
+        <thead className="text-left text-xs text-muted-foreground">
           <tr>
             <th className="py-1 pr-2">Termin</th>
             <th className="py-1 pr-2 text-right">Total</th>
@@ -489,7 +489,7 @@ function TermsSummary({ spk }: { spk: Spk }) {
             <tr key={t.id} className="border-t border-border align-top">
               <td className="py-1.5 pr-2">
                 {t.name}
-                {t.percent && <span className="text-xs text-muted"> ({formatPercent(t.percent)})</span>}
+                {t.percent && <span className="text-xs text-muted-foreground"> ({formatPercent(t.percent)})</span>}
               </td>
               <td className="py-1.5 pr-2 text-right tabular whitespace-nowrap">{formatMoney(t.total_amount, spk.currency)}</td>
               <td className="py-1.5 pr-2 whitespace-nowrap">{t.due_date ? formatTanggal(t.due_date) : "-"}</td>
@@ -500,7 +500,7 @@ function TermsSummary({ spk }: { spk: Spk }) {
                     {t.invoice.payment_state && ` · ${PAYMENT_STATE[t.invoice.payment_state].label}`}
                   </Link>
                 ) : (
-                  <span className="text-muted">Belum ditagih</span>
+                  <span className="text-muted-foreground">Belum ditagih</span>
                 )}
               </td>
             </tr>
@@ -576,7 +576,7 @@ function CreateBastForm({ spk, onClose, onCreated }: { spk: Spk; onClose: () => 
         <input type="checkbox" className="mt-0.5" checked={prefill} onChange={(e) => setPrefill(e.target.checked)} />
         <span>
           Isi baris dengan sisa volume kontrak
-          <span className="block text-xs text-muted">
+          <span className="block text-xs text-muted-foreground">
             Hanya titik awal: ubah atau hapus baris agar sesuai dengan yang benar-benar diserahkan.
           </span>
         </span>
@@ -596,11 +596,11 @@ function CreateBastForm({ spk, onClose, onCreated }: { spk: Spk; onClose: () => 
 function Party({ role, party, name, title }: { role: string; party: string | null; name: string | null; title: string | null }) {
   return (
     <div>
-      <p className="text-xs text-muted">{role}</p>
+      <p className="text-xs text-muted-foreground">{role}</p>
       {party && <p className="font-medium">{party}</p>}
       <p>
-        {name ?? <span className="text-muted">Nama penanda tangan belum diisi</span>}
-        {title && <span className="text-muted">, {title}</span>}
+        {name ?? <span className="text-muted-foreground">Nama penanda tangan belum diisi</span>}
+        {title && <span className="text-muted-foreground">, {title}</span>}
       </p>
     </div>
   );
@@ -608,7 +608,7 @@ function Party({ role, party, name, title }: { role: string; party: string | nul
 
 function BackLink() {
   return (
-    <Link href="/spk-bast" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
+    <Link href="/spk-bast" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke daftar SPK & BAST
     </Link>

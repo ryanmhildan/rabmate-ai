@@ -149,12 +149,12 @@ export function ClientsPage() {
                 <tr key={client.id} className="hover:bg-surface-muted/50">
                   <Td>
                     <div className="font-medium">{client.name}</div>
-                    {client.code && <div className="text-xs text-muted">{client.code}</div>}
+                    {client.code && <div className="text-xs text-muted-foreground">{client.code}</div>}
                   </Td>
                   <Td>{CLIENT_TYPE[client.client_type]}</Td>
                   <Td>
                     <div>{client.contact_person ?? "-"}</div>
-                    <div className="text-xs text-muted">{client.email ?? client.phone ?? ""}</div>
+                    <div className="text-xs text-muted-foreground">{client.email ?? client.phone ?? ""}</div>
                   </Td>
                   <Td>{client.city ?? "-"}</Td>
                   <Td>

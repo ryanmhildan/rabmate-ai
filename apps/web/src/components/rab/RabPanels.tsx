@@ -76,16 +76,16 @@ export function ItemsTable({ version, onSaveCell, onAdd, onEdit, onDelete }: Ite
           )}
           {version.items.map((item, index) => (
             <tr key={item.id} className={errorItems.has(item.id) ? "bg-danger-soft/40" : undefined}>
-              <Td className="tabular text-muted" data-mobile="hide">
+              <Td className="tabular text-muted-foreground" data-mobile="hide">
                 {index + 1}
               </Td>
               <Td data-title="">
                 <div className="font-medium">{item.name}</div>
-                <div className="text-xs text-muted">
+                <div className="text-xs text-muted-foreground">
                   {[item.code, item.category].filter(Boolean).join(" · ")}
                 </div>
                 {item.specification && (
-                  <div className="mt-0.5 line-clamp-2 text-xs whitespace-pre-wrap text-muted">
+                  <div className="mt-0.5 line-clamp-2 text-xs whitespace-pre-wrap text-muted-foreground">
                     {item.specification}
                   </div>
                 )}
@@ -123,7 +123,7 @@ export function ItemsTable({ version, onSaveCell, onAdd, onEdit, onDelete }: Ite
               </Td>
               <Td className="max-w-48 text-xs">
                 {item.price_source_type && (
-                  <div className="text-muted">{PRICE_SOURCE_TYPE[item.price_source_type]}</div>
+                  <div className="text-muted-foreground">{PRICE_SOURCE_TYPE[item.price_source_type]}</div>
                 )}
                 <div className="break-words">{item.price_source ?? <span className="text-warning">Tidak dicantumkan</span>}</div>
                 {item.price_verification_status && (
@@ -218,7 +218,7 @@ export function TotalsCard({ version, onEdit }: { version: RabVersion; onEdit?: 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
-      <dt className="text-muted">{label}</dt>
+      <dt className="text-muted-foreground">{label}</dt>
       <dd className="tabular text-right">{children}</dd>
     </div>
   );
@@ -229,7 +229,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 const SEVERITY = {
   error: { icon: AlertCircle, className: "text-danger", label: "Kesalahan" },
   warning: { icon: AlertTriangle, className: "text-warning", label: "Peringatan" },
-  info: { icon: Info, className: "text-muted", label: "Info" },
+  info: { icon: Info, className: "text-muted-foreground", label: "Info" },
 } as const;
 
 export function IssuesCard({ issues }: { issues: RabIssue[] }) {
@@ -240,7 +240,7 @@ export function IssuesCard({ issues }: { issues: RabIssue[] }) {
         <p className="text-sm text-success">Tidak ada masalah. RAB siap diajukan.</p>
       ) : (
         <>
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             {errors > 0
               ? `${errors} kesalahan harus diperbaiki sebelum diajukan.`
               : "Tidak ada kesalahan; peringatan tidak menghalangi pengajuan."}
@@ -269,7 +269,7 @@ export function ApprovalHistory({ version }: { version: RabVersion }) {
   return (
     <Card title="Riwayat persetujuan">
       {version.approvals.length === 0 ? (
-        <p className="text-sm text-muted">Belum pernah diajukan.</p>
+        <p className="text-sm text-muted-foreground">Belum pernah diajukan.</p>
       ) : (
         <ol className="space-y-3">
           {version.approvals.map((entry, index) => (
@@ -278,7 +278,7 @@ export function ApprovalHistory({ version }: { version: RabVersion }) {
                 <span className="font-medium">{entry.actor?.full_name ?? "Sistem"}</span>{" "}
                 {APPROVAL_ACTION[entry.action]}
               </p>
-              <time dateTime={entry.created_at} className="text-xs text-muted">
+              <time dateTime={entry.created_at} className="text-xs text-muted-foreground">
                 {formatTanggalWaktu(entry.created_at)}
               </time>
               {entry.note && (
@@ -300,13 +300,13 @@ export function NotesCard({ version }: { version: RabVersion }) {
     <Card title="Catatan & asumsi">
       {version.notes && (
         <div className="text-sm">
-          <p className="text-xs text-muted">Catatan</p>
+          <p className="text-xs text-muted-foreground">Catatan</p>
           <p className="whitespace-pre-wrap">{version.notes}</p>
         </div>
       )}
       {version.assumptions && (
         <div className="text-sm">
-          <p className="text-xs text-muted">Asumsi</p>
+          <p className="text-xs text-muted-foreground">Asumsi</p>
           <p className="whitespace-pre-wrap">{version.assumptions}</p>
         </div>
       )}

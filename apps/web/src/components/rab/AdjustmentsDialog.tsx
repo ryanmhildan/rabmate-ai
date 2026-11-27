@@ -101,7 +101,7 @@ function AdjustmentsForm({ version, onClose, onSubmit }: Omit<Props, "open">) {
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <FormError message={formError} />
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         Urutan hitung: subtotal − diskon = DPP; pajak dihitung dari DPP. Pajak hanya diterapkan bila
         label dan tarifnya diisi.
       </p>

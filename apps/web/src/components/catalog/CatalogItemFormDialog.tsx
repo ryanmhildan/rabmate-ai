@@ -192,7 +192,7 @@ function CatalogItemForm({ item, unitLocked, onClose, onSubmit }: Omit<Props, "o
       {!editing && (
         <fieldset className="space-y-3 rounded-md border border-border p-4">
           <legend className="px-1 text-sm font-medium">Harga awal (opsional)</legend>
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             Disimpan sebagai riwayat harga berstatus belum terverifikasi.
           </p>
           <div className="grid gap-4 sm:grid-cols-6">

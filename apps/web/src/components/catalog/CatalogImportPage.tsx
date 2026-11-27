@@ -109,7 +109,7 @@ export function CatalogImportPage() {
               <TemplateLink format="xlsx" label="Template Excel (.xlsx)" />
               <TemplateLink format="csv" label="Template CSV" />
             </div>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
+            <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
               <li>
                 Kolom wajib: <strong>nama</strong>, <strong>satuan</strong>, <strong>harga</strong>,{" "}
                 <strong>tanggal_harga</strong>.
@@ -192,9 +192,9 @@ export function ImportPreview({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-sm">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card shadow-sm px-4 py-3 text-sm">
         <span className="font-medium break-all">{job.filename}</span>
-        <span className="text-muted">{job.row_count} baris</span>
+        <span className="text-muted-foreground">{job.row_count} baris</span>
         <StatusBadge tone="success">{`${job.valid_count} valid`}</StatusBadge>
         {job.error_count > 0 && <StatusBadge tone="danger">{`${job.error_count} bermasalah`}</StatusBadge>}
         {job.status === "committed" && <StatusBadge tone="success">Tersimpan</StatusBadge>}
@@ -280,7 +280,7 @@ function PreviewRow({ row }: { row: ImportRow }) {
   const d = row.data;
   return (
     <tr className={`align-top ${row.valid ? "" : "bg-danger-soft/40"}`}>
-      <Td className="tabular text-muted">{row.row}</Td>
+      <Td className="tabular text-muted-foreground">{row.row}</Td>
       <Td>
         {row.valid ? (
           <StatusBadge tone={row.action === "create_item" ? "success" : "neutral"}>
@@ -292,7 +292,7 @@ function PreviewRow({ row }: { row: ImportRow }) {
       </Td>
       <Td>
         <div className="font-medium">{d.name ?? "-"}</div>
-        <div className="text-xs text-muted">
+        <div className="text-xs text-muted-foreground">
           {[d.code, d.brand, d.unit && `per ${d.unit}`].filter(Boolean).join(" · ")}
         </div>
       </Td>
@@ -300,7 +300,7 @@ function PreviewRow({ row }: { row: ImportRow }) {
         {d.price ? formatUnitPrice(d.price, d.currency ?? "IDR") : "-"}
       </Td>
       <Td className="whitespace-nowrap">{d.observed_at ? formatTanggal(d.observed_at) : "-"}</Td>
-      <Td className="max-w-48 text-xs break-words text-muted">
+      <Td className="max-w-48 text-xs break-words text-muted-foreground">
         {[d.supplier, d.source_reference].filter(Boolean).join(" · ") || "-"}
       </Td>
       <Td className="max-w-64 text-xs text-danger">
@@ -331,7 +331,7 @@ function TemplateLink({ format, label }: { format: "xlsx" | "csv"; label: string
 
 function BackLink() {
   return (
-    <Link href="/katalog-harga" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
+    <Link href="/katalog-harga" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke katalog harga
     </Link>

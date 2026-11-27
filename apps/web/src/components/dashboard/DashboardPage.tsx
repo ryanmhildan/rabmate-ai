@@ -1,31 +1,38 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight } from "lucide-react";
+import {
+  Calculator,
+  ChevronRight,
+  FileSignature,
+  FileText,
+  FolderKanban,
+  type LucideIcon,
+  Receipt,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
-import { AuditItem } from "@/components/audit/AuditList";
-import { Card } from "@/components/ui/Card";
-import { HIGHLIGHT } from "@/components/ui/KeyFigure";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shadcn/card";
 import { api, errorMessage } from "@/lib/api";
-import { useMe } from "@/lib/auth";
 import { formatMoney } from "@/lib/format";
-import { PROJECT_STATUS, options } from "@/lib/labels";
 import type { DashboardSummary } from "@/lib/types";
+import { ActiveProjects } from "./ActiveProjects";
+import { BillingChart } from "./BillingChart";
+import { RecentActivity } from "./RecentActivity";
 import { SystemStatus } from "./SystemStatus";
 
 type Amounts = { currency: string; total: string; count?: number }[];
 
 type Action = { label: string; count: number; href: string; detail?: string; urgent?: boolean };
 
-type Figure = { label: string; value: string; href?: string; note?: string };
+export type Stat = { label: string; value: string; hint: string; href: string; icon: LucideIcon };
 
 /**
- * The dashboard answers "what is waiting on me?" first, then "where does the money stand?".
- * Plain counts sit below as a reference strip. Sections the role cannot see come back as null.
+ * Laid out like the owner's reference dashboard (DESIGN.md): summary cards, the billing chart,
+ * what needs action, then active projects beside recent activity. Every figure comes from the
+ * database; sections the role cannot see are left out rather than shown empty.
  */
 export function DashboardPage() {
-  const me = useMe();
   const summary = useQuery({
     queryKey: ["dashboard"],
     queryFn: ({ signal }) => api.get<DashboardSummary>("/dashboard/summary", { signal }),
@@ -34,62 +41,109 @@ export function DashboardPage() {
   const data = summary.data;
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Dashboard"
-        description={`Ringkasan ${me.organization.name}. Semua angka berasal dari database.`}
-      />
-
+    <>
       {summary.isError && (
         <p role="alert" className="text-sm text-danger">
           Ringkasan gagal dimuat: {errorMessage(summary.error)}
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <ActionList actions={data ? actionsFrom(data) : null} />
-        <MoneyPanel data={data} loading={summary.isPending} />
-      </div>
+      <section aria-label="Ringkasan" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {data
+          ? statsFrom(data).map((stat) => <StatCard key={stat.label} stat={stat} />)
+          : [0, 1, 2, 3].map((n) => <div key={n} aria-hidden className="h-32 animate-pulse rounded-xl bg-muted" />)}
+      </section>
 
-      <Overview figures={data ? overviewFrom(data) : null} />
+      {data?.billing && <BillingChart />}
 
-      <div className="grid gap-6 xl:grid-cols-3">
-        <div className="space-y-6 xl:col-span-2">
-          <Card title="Proyek per status">
-            {data && data.projects_total === 0 ? (
-              <p className="text-sm text-muted">
-                Belum ada proyek.{" "}
-                <Link href="/proyek" className="font-medium text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
-                  Buat proyek pertama
-                </Link>
-                .
-              </p>
-            ) : (
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                {options(PROJECT_STATUS).map(({ value, label }) => (
-                  <li key={value} className="rounded-md bg-surface-muted px-3 py-2">
-                    <p className="text-xs text-muted">{label}</p>
-                    <p className="tabular text-lg font-bold">
-                      {summary.isPending ? "…" : (data?.projects_by_status[value] ?? 0)}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-          <Card title="Aktivitas terakhir">
-            {data?.recent_activity === null ? (
-              <p className="text-sm text-muted">Role Anda tidak memiliki akses ke log aktivitas.</p>
-            ) : data && data.recent_activity.length === 0 ? (
-              <p className="text-sm text-muted">Belum ada aktivitas.</p>
-            ) : (
-              <ul>{data?.recent_activity?.map((entry) => <AuditItem key={entry.id} entry={entry} />)}</ul>
-            )}
-          </Card>
+      <ActionList actions={data ? actionsFrom(data) : null} />
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <ActiveProjects />
+        <div className="flex flex-col gap-6">
+          <RecentActivity entries={data ? data.recent_activity : undefined} />
+          <SystemStatus />
         </div>
-        <SystemStatus />
       </div>
-    </div>
+    </>
+  );
+}
+
+// --------------------------------------------------------------------------- summary cards
+
+/** Four cards, most useful first for what the role may see; hints are counts from the same data. */
+export function statsFrom(data: DashboardSummary): Stat[] {
+  const status = data.projects_by_status;
+  const stats: Stat[] = [
+    {
+      label: "Total proyek",
+      value: count(data.projects_total),
+      hint: `${count(status.active)} berjalan · ${count(status.prospect)} prospek`,
+      href: "/proyek",
+      icon: FolderKanban,
+    },
+  ];
+  if (data.billing) {
+    stats.push({
+      label: "Sisa tagihan",
+      value: amounts(data.billing.outstanding),
+      hint: `${count(countOf(data.billing.outstanding))} invoice belum lunas`,
+      href: "/invoice?payment_state=unpaid",
+      icon: Receipt,
+    });
+  }
+  if (data.rab) {
+    stats.push({
+      label: "RAB menunggu approval",
+      value: count(data.rab.in_review),
+      hint: `${count(data.rab.draft)} draft · ${count(data.rab.approved)} disetujui`,
+      href: "/approval",
+      icon: Calculator,
+    });
+  }
+  if (data.quotations) {
+    stats.push({
+      label: "Penawaran diterima",
+      value: count(data.quotations.accepted),
+      hint: `${count(data.quotations.awaiting_response)} menunggu tanggapan klien`,
+      href: "/penawaran",
+      icon: FileSignature,
+    });
+  }
+  if (data.documents) {
+    stats.push({
+      label: "Dokumen terbit",
+      value: count(data.documents.issued),
+      hint: `${count(data.documents.void)} dibatalkan`,
+      href: "/dokumen?status=issued",
+      icon: FileText,
+    });
+  }
+  stats.push({
+    label: "Klien aktif",
+    value: count(data.clients_active),
+    hint: "Klien yang bisa dipilih di proyek baru",
+    href: "/klien",
+    icon: Users,
+  });
+  return stats.slice(0, 4);
+}
+
+function StatCard({ stat }: { stat: Stat }) {
+  const Icon = stat.icon;
+  return (
+    <Link href={stat.href} className="group rounded-xl focus-visible:outline-offset-2">
+      <Card className="h-full transition-colors group-hover:bg-accent/50">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-sm font-medium">{stat.label}</CardTitle>
+          <Icon aria-hidden className="size-5 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <p className="tabular text-2xl font-semibold">{stat.value}</p>
+          <p className="text-xs text-muted-foreground">{stat.hint}</p>
+        </CardContent>
+      </Card>
+    </Link>
   );
 }
 
@@ -144,189 +198,43 @@ export function actionsFrom(data: DashboardSummary): Action[] {
 
 function ActionList({ actions }: { actions: Action[] | null }) {
   return (
-    <section aria-labelledby="dashboard-actions" className="flex flex-col rounded-lg border border-border bg-surface">
-      <header className="border-b border-border px-4 py-3">
-        <h2 id="dashboard-actions" className="text-[15px] font-semibold">
-          Perlu tindakan
-        </h2>
-      </header>
-      {actions === null ? (
-        <div aria-hidden className="space-y-3 p-4">
-          {[0, 1, 2].map((row) => (
-            <div key={row} className="h-8 animate-pulse rounded bg-surface-muted" />
-          ))}
-        </div>
-      ) : actions.length === 0 ? (
-        <p className="grid flex-1 place-items-center px-4 py-8 text-center text-sm text-muted">
-          Tidak ada antrean yang menunggu Anda.
-        </p>
-      ) : (
-        <ul className="divide-y divide-border">
-          {actions.map((action) => (
-            <li key={action.label}>
-              <Link
-                href={action.href}
-                className="flex min-h-14 items-center gap-4 px-4 py-2.5 transition-colors hover:bg-surface-muted focus-visible:-outline-offset-2"
-              >
-                <span
-                  className={`tabular w-10 shrink-0 text-right text-2xl font-bold ${action.urgent ? "text-danger" : ""}`}
-                >
-                  {action.count.toLocaleString("id-ID")}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{action.label}</span>
-                  {action.detail && <span className="block text-xs text-muted">{action.detail}</span>}
-                </span>
-                <ChevronRight aria-hidden className="size-4 shrink-0 text-muted" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-// --------------------------------------------------------------------------- money
-
-function MoneyPanel({ data, loading }: { data: DashboardSummary | undefined; loading: boolean }) {
-  const billing = data?.billing;
-  const rows: Figure[] = [];
-  if (billing) {
-    rows.push({ label: "Diterima bulan ini", value: amounts(billing.received_this_month), href: "/invoice?tab=pembayaran" });
-    rows.push({ label: "Lewat jatuh tempo", value: amounts(billing.overdue), href: "/invoice?overdue=true" });
-  }
-  if (data?.rab) {
-    rows.push({
-      label: "Total estimasi disetujui",
-      value: amounts(data.rab.approved_total),
-      note: `${data.rab.approved} RAB dengan versi disetujui.`,
-    });
-  }
-  if (data) {
-    rows.push({
-      label: "Anggaran proyek terbuka",
-      value: amounts(data.open_budget),
-      note: "Prospek, berjalan, dan ditunda yang memiliki anggaran.",
-    });
-  }
-
-  return (
-    <section aria-labelledby="dashboard-money" className="rounded-lg border border-border bg-surface">
-      <header className="border-b border-border px-4 py-3">
-        <h2 id="dashboard-money" className="text-[15px] font-semibold">
-          Keuangan
-        </h2>
-      </header>
-      {loading ? (
-        <div aria-hidden className="space-y-3 p-4">
-          <div className="h-10 w-48 animate-pulse rounded bg-surface-muted" />
-          <div className="h-5 animate-pulse rounded bg-surface-muted" />
-          <div className="h-5 animate-pulse rounded bg-surface-muted" />
-        </div>
-      ) : (
-        <>
-          {/* The single stabilo figure on this screen (DESIGN.md). */}
-          {billing && (
-            <Link
-              href="/invoice?payment_state=unpaid"
-              className="block border-b border-border px-4 py-4 transition-colors hover:bg-surface-muted focus-visible:-outline-offset-2"
-            >
-              <span className="block text-sm text-muted">Sisa tagihan invoice terbit</span>
-              <span className="mt-1.5 block text-2xl leading-snug sm:text-3xl">
-                <mark className={HIGHLIGHT}>{amounts(billing.outstanding)}</mark>
-              </span>
-              <span className="mt-1.5 block text-xs text-muted">
-                {countOf(billing.outstanding).toLocaleString("id-ID")} invoice belum lunas.
-              </span>
-            </Link>
-          )}
-          <dl className="divide-y divide-border text-sm">
-            {rows.map((row) => (
-              <div
-                key={row.label}
-                className="relative flex min-h-11 flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-4 py-2.5 has-[a:hover]:bg-surface-muted"
-              >
-                <dt className="text-muted">
-                  {row.href ? (
-                    // The link's ::after covers the whole row, so the row is the tap target.
-                    <Link
-                      href={row.href}
-                      className="underline-offset-2 after:absolute after:inset-0 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary"
-                    >
-                      {row.label}
-                    </Link>
-                  ) : (
-                    row.label
-                  )}
-                </dt>
-                <dd className="tabular font-semibold">{row.value}</dd>
-                {row.note && <dd className="w-full text-xs text-muted">{row.note}</dd>}
-              </div>
-            ))}
-          </dl>
-        </>
-      )}
-    </section>
-  );
-}
-
-// --------------------------------------------------------------------------- reference counts
-
-function overviewFrom(data: DashboardSummary): Figure[] {
-  const figures: Figure[] = [
-    { label: "Proyek", value: count(data.projects_total), href: "/proyek" },
-    { label: "Klien aktif", value: count(data.clients_active), href: "/klien" },
-  ];
-  if (data.rab) figures.push({ label: "Draft RAB", value: count(data.rab.draft), href: "/rab?status=draft" });
-  if (data.quotations) {
-    figures.push({ label: "Penawaran diterima", value: count(data.quotations.accepted), href: "/penawaran" });
-  }
-  if (data.workorders) figures.push({ label: "SPK berjalan", value: count(data.workorders.spk_open), href: "/spk-bast" });
-  if (data.documents) {
-    figures.push({ label: "Dokumen terbit", value: count(data.documents.issued), href: "/dokumen?status=issued" });
-    figures.push({ label: "Dokumen dibatalkan", value: count(data.documents.void), href: "/dokumen?status=void" });
-  }
-  return figures;
-}
-
-function Overview({ figures }: { figures: Figure[] | null }) {
-  return (
-    // Each cell draws its right and bottom edge; the -1px margins push the outermost edges under the
-    // clipped frame, so a short last row leaves plain surface instead of a grey block.
-    <section aria-label="Jumlah data" className="overflow-hidden rounded-lg border border-border bg-surface">
-      <ul className="-mr-px -mb-px grid grid-cols-2 sm:grid-cols-4 xl:grid-flow-col xl:grid-cols-none xl:auto-cols-fr">
-        {(figures ?? PLACEHOLDER_FIGURES).map((figure) => {
-          const body = (
-            <>
-              <span className="block text-xs text-muted">{figure.label}</span>
-              <span className="tabular mt-0.5 block text-xl font-bold">{figure.value}</span>
-            </>
-          );
-          return (
-            <li key={figure.label} className="border-r border-b border-border">
-              {figure.href ? (
+    <Card role="region" aria-labelledby="dashboard-actions">
+      <CardHeader>
+        <CardTitle id="dashboard-actions">Perlu tindakan</CardTitle>
+        <CardDescription>Antrean yang menunggu Anda atau tim</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {actions === null ? (
+          <div aria-hidden className="h-24 animate-pulse rounded-lg bg-muted" />
+        ) : actions.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Tidak ada antrean yang menunggu Anda.</p>
+        ) : (
+          <ul className="-mx-2 grid gap-1 sm:grid-cols-2 xl:grid-cols-3">
+            {actions.map((action) => (
+              <li key={action.label}>
                 <Link
-                  href={figure.href}
-                  className="block h-full px-4 py-3 transition-colors hover:bg-surface-muted focus-visible:-outline-offset-2"
+                  href={action.href}
+                  className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-accent"
                 >
-                  {body}
+                  <span
+                    className={`tabular w-9 shrink-0 text-right text-xl font-semibold ${action.urgent ? "text-danger" : ""}`}
+                  >
+                    {action.count.toLocaleString("id-ID")}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">{action.label}</span>
+                    {action.detail && <span className="block text-xs text-muted-foreground">{action.detail}</span>}
+                  </span>
+                  <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                 </Link>
-              ) : (
-                <div className="h-full px-4 py-3">{body}</div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
   );
 }
-
-const PLACEHOLDER_FIGURES: Figure[] = ["Proyek", "Klien aktif", "Draft RAB", "Penawaran diterima"].map((label) => ({
-  label,
-  value: "…",
-}));
 
 // --------------------------------------------------------------------------- helpers
 

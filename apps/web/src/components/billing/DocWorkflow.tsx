@@ -130,14 +130,14 @@ export function ApprovalTimeline({ approvals }: { approvals: ApprovalEntry[] }) 
   return (
     <Card title="Riwayat persetujuan">
       {approvals.length === 0 ? (
-        <p className="text-sm text-muted">Belum pernah diajukan.</p>
+        <p className="text-sm text-muted-foreground">Belum pernah diajukan.</p>
       ) : (
         <ol className="space-y-2 text-sm">
           {approvals.map((a, index) => (
             <li key={`${a.created_at}-${index}`}>
               <span className="font-medium">{a.actor?.full_name ?? "Sistem"}</span> {APPROVAL_ACTION[a.action]}
-              <div className="text-xs text-muted">{formatTanggalWaktu(a.created_at)}</div>
-              {a.note && <div className="text-xs text-muted">“{a.note}”</div>}
+              <div className="text-xs text-muted-foreground">{formatTanggalWaktu(a.created_at)}</div>
+              {a.note && <div className="text-xs text-muted-foreground">“{a.note}”</div>}
             </li>
           ))}
         </ol>

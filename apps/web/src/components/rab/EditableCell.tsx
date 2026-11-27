@@ -49,7 +49,7 @@ export function EditableCell({ value, display, label, field, lockedReason, onSav
   if (lockedReason) {
     return (
       <span className="inline-flex items-center justify-end gap-1" title={lockedReason}>
-        <Lock aria-hidden className="size-3 text-muted" />
+        <Lock aria-hidden className="size-3 text-muted-foreground" />
         {display}
         <span className="sr-only">({lockedReason})</span>
       </span>

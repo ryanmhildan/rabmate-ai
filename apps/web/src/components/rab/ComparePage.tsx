@@ -56,7 +56,7 @@ export function ComparePage() {
     <div className="space-y-5">
       <Link
         href={`/rab/${id}?v=${to || ""}`}
-        className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0"
+        className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground sm:min-h-0"
       >
         <ArrowLeft aria-hidden className="size-4" />
         Kembali ke {rab.data.number}
@@ -84,7 +84,7 @@ export function ComparePage() {
         </Select>
       </div>
 
-      {!valid && <p className="text-sm text-muted">Pilih dua versi yang berbeda.</p>}
+      {!valid && <p className="text-sm text-muted-foreground">Pilih dua versi yang berbeda.</p>}
       {comparison.isError && <p className="text-sm text-danger">{errorMessage(comparison.error)}</p>}
 
       {data && (
@@ -120,7 +120,7 @@ export function ComparePage() {
                   </Td>
                   <Td>
                     <div className="font-medium">{line.name}</div>
-                    {line.code && <div className="text-xs text-muted">{line.code}</div>}
+                    {line.code && <div className="text-xs text-muted-foreground">{line.code}</div>}
                     {line.changed_fields.length > 0 && (
                       <div className="text-xs text-warning">
                         Berubah: {line.changed_fields.map((f) => FIELD_LABELS[f] ?? f).join(", ")}
@@ -160,7 +160,7 @@ function Diff({ before, after }: { before: string | null; after: string | null }
   if (before === after) return <span>{after ?? "-"}</span>;
   return (
     <span className="flex flex-col items-end">
-      <span className="text-muted line-through">{before ?? "-"}</span>
+      <span className="text-muted-foreground line-through">{before ?? "-"}</span>
       <span>{after ?? "-"}</span>
     </span>
   );

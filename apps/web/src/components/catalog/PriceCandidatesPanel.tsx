@@ -40,14 +40,14 @@ export function PriceCandidatesPanel({
 
   return (
     <section aria-label="Kandidat harga" className="space-y-2 rounded-md border border-border bg-surface-muted/40 p-3">
-      <p className="text-xs text-muted">
+      <p className="text-xs text-muted-foreground">
         Kandidat dari katalog dan RAB yang sudah disetujui, diurutkan menurut kecocokan. Periksa
         spesifikasi sebelum memakai.
       </p>
-      {candidates.isPending && <p className="text-sm text-muted">Mencari kandidat…</p>}
+      {candidates.isPending && <p className="text-sm text-muted-foreground">Mencari kandidat…</p>}
       {candidates.isError && <p className="text-sm text-danger">{errorMessage(candidates.error)}</p>}
       {candidates.isSuccess && candidates.data.length === 0 && (
-        <p className="text-sm text-muted">
+        <p className="text-sm text-muted-foreground">
           Tidak ada kandidat yang cocok. Isi harga manual beserta sumbernya, atau tambahkan item ke
           katalog harga.
         </p>
@@ -68,15 +68,15 @@ function CandidateCard({ candidate: c, onUse }: { candidate: PriceCandidate; onU
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="font-medium break-words">{c.name}</div>
-          <div className="text-xs text-muted">
+          <div className="text-xs text-muted-foreground">
             {[c.kind === "catalog" ? "Katalog" : "Riwayat RAB", c.brand, c.specification].filter(Boolean).join(" · ")}
           </div>
         </div>
         <div className="text-right">
           <div className="tabular font-medium whitespace-nowrap">
-            {formatUnitPrice(c.price, c.currency)} <span className="text-xs font-normal text-muted">/ {c.unit}</span>
+            {formatUnitPrice(c.price, c.currency)} <span className="text-xs font-normal text-muted-foreground">/ {c.unit}</span>
           </div>
-          <div className="text-xs text-muted">{c.observed_at ? formatTanggal(c.observed_at) : ""}</div>
+          <div className="text-xs text-muted-foreground">{c.observed_at ? formatTanggal(c.observed_at) : ""}</div>
         </div>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -87,12 +87,12 @@ function CandidateCard({ candidate: c, onUse }: { candidate: PriceCandidate; onU
           </StatusBadge>
         )}
         {(c.supplier || c.source_reference || c.reference) && (
-          <span className="text-xs text-muted break-words">
+          <span className="text-xs text-muted-foreground break-words">
             {[c.supplier, c.source_reference, c.reference].filter(Boolean).join(" · ")}
           </span>
         )}
       </div>
-      {c.reasons.length > 0 && <p className="mt-1 text-xs text-muted">{c.reasons.join(" ")}</p>}
+      {c.reasons.length > 0 && <p className="mt-1 text-xs text-muted-foreground">{c.reasons.join(" ")}</p>}
       {c.warnings.length > 0 && (
         <ul className="mt-1 space-y-0.5 text-xs text-warning">
           {c.warnings.map((w) => (

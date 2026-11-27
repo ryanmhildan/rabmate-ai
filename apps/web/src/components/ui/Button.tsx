@@ -4,11 +4,12 @@ import type { ButtonHTMLAttributes } from "react";
 type Variant = "primary" | "secondary" | "danger" | "ghost";
 type Size = "sm" | "md";
 
+// shadcn/ui button looks: default, outline, destructive, ghost (DESIGN.md).
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
-  secondary: "border border-border-control bg-surface text-foreground hover:bg-surface-muted",
-  danger: "bg-danger text-danger-foreground hover:opacity-90",
-  ghost: "text-muted hover:bg-surface-muted hover:text-foreground",
+  primary: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+  secondary: "border bg-background text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground",
+  danger: "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90",
+  ghost: "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
 };
 
 // 44px tall on touch-sized screens (tap target), compact from `sm` up.
@@ -18,7 +19,7 @@ const SIZES: Record<Size, string> = {
 };
 
 const BASE =
-  "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Button look for elements that must stay links (<a>, <Link>), so they match real buttons. */
 export function buttonClass({

@@ -111,7 +111,7 @@ export function DocumentsPage() {
                     <Link href={`/dokumen/${d.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                       {d.number}
                     </Link>
-                    <div className="text-xs text-muted">{DOCUMENT_TYPE[d.doc_type]}</div>
+                    <div className="text-xs text-muted-foreground">{DOCUMENT_TYPE[d.doc_type]}</div>
                   </Td>
                   <Td>{d.title}</Td>
                   <Td className="text-right tabular whitespace-nowrap">{formatMoney(d.total_amount, d.currency)}</Td>
@@ -120,7 +120,7 @@ export function DocumentsPage() {
                   </Td>
                   <Td className="text-xs">
                     <div>{formatTanggalWaktu(d.issued_at)}</div>
-                    <div className="text-muted">{d.issued_by?.full_name ?? "-"}</div>
+                    <div className="text-muted-foreground">{d.issued_by?.full_name ?? "-"}</div>
                   </Td>
                   <Td className="text-right">
                     <div className="flex justify-end gap-1">

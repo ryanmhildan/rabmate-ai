@@ -9,7 +9,7 @@ import {
 
 // Focus ring comes from the global :focus-visible rule. 16px text on phones stops iOS zooming in on focus.
 const CONTROL =
-  "block w-full rounded-md border border-border-control bg-surface px-3 text-base text-foreground placeholder:text-muted focus:border-primary disabled:opacity-60 aria-[invalid=true]:border-danger sm:text-sm";
+  "block w-full rounded-md border border-input bg-transparent px-3 text-base text-foreground shadow-xs placeholder:text-muted-foreground focus:border-primary disabled:opacity-60 aria-[invalid=true]:border-danger sm:text-sm";
 const CONTROL_HEIGHT = "h-11 sm:h-9";
 
 type FieldProps = {
@@ -42,7 +42,7 @@ export function Field({ label, error, hint, required, className = "", children }
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-muted">
+        <p id={`${id}-hint`} className="mt-1 text-xs text-muted-foreground">
           {hint}
         </p>
       ) : null}

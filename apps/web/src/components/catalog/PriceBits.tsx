@@ -5,15 +5,15 @@ import { VERIFICATION_STATUS } from "@/lib/labels";
 import type { PriceObservation } from "@/lib/types";
 
 export function PriceWithStatus({ observation }: { observation: PriceObservation | null }) {
-  if (!observation) return <span className="text-muted">-</span>;
+  if (!observation) return <span className="text-muted-foreground">-</span>;
   const status = VERIFICATION_STATUS[observation.verification_status];
   return (
     <div className="space-y-0.5">
       <div className="tabular font-medium whitespace-nowrap">
         {formatUnitPrice(observation.price, observation.currency)}
-        <span className="text-xs font-normal text-muted"> / {observation.unit}</span>
+        <span className="text-xs font-normal text-muted-foreground"> / {observation.unit}</span>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+      <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
         <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
         <span>{formatTanggal(observation.observed_at)}</span>
       </div>

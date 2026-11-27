@@ -66,7 +66,7 @@ export function RabDocumentsCard({
           </Link>
         )}
       </div>
-      <p className="text-xs text-muted">
+      <p className="text-xs text-muted-foreground">
         Pratinjau dan ekspor memakai data terkini dan bertanda pratinjau bila belum diterbitkan.
       </p>
 
@@ -77,13 +77,13 @@ export function RabDocumentsCard({
             Terbitkan dokumen
           </Button>
         ) : (
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             Versi ini sudah disetujui dan siap diterbitkan oleh pengguna dengan izin penerbitan.
           </p>
         )
       )}
       {!approved && !active && (
-        <p className="text-xs text-muted">Dokumen resmi dapat diterbitkan setelah versi disetujui.</p>
+        <p className="text-xs text-muted-foreground">Dokumen resmi dapat diterbitkan setelah versi disetujui.</p>
       )}
 
       {documents.isError && <p className="text-xs text-danger">{errorMessage(documents.error)}</p>}
@@ -97,7 +97,7 @@ export function RabDocumentsCard({
                 </Link>
                 <StatusBadge tone={DOCUMENT_STATUS[d.status].tone}>{DOCUMENT_STATUS[d.status].label}</StatusBadge>
               </div>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-muted-foreground">
                 {formatTanggalWaktu(d.issued_at)}
                 {d.issued_by && ` · ${d.issued_by.full_name}`}
               </p>

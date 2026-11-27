@@ -25,7 +25,7 @@ export function SystemStatus() {
   return (
     <section
       aria-labelledby="system-status-title"
-      className="rounded-lg border border-border bg-surface"
+      className="rounded-xl border bg-card shadow-sm"
     >
       <header className="flex items-center justify-between border-b border-border px-4 py-3">
         <h2 id="system-status-title" className="text-[15px] font-semibold">
@@ -35,7 +35,7 @@ export function SystemStatus() {
           type="button"
           onClick={() => void refetch()}
           disabled={isFetching}
-          className="-my-1.5 -mr-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs font-medium text-muted hover:bg-surface-muted hover:text-foreground disabled:opacity-50 sm:min-h-8"
+          className="-my-1.5 -mr-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-surface-muted hover:text-foreground disabled:opacity-50 sm:min-h-8"
         >
           <RefreshCw aria-hidden className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />
           Periksa ulang
@@ -54,7 +54,7 @@ export function SystemStatus() {
       {error && !data && (
         <div role="alert" className="p-4 text-sm">
           <p className="font-medium text-danger">API tidak dapat dihubungi</p>
-          <p className="mt-1 text-muted">
+          <p className="mt-1 text-muted-foreground">
             {error instanceof ApiError ? error.message : "Terjadi kesalahan tak terduga."}
           </p>
         </div>
@@ -79,7 +79,7 @@ export function SystemStatus() {
               </StatusBadge>
             </Row>
           </dl>
-          <p className="px-4 py-2 text-xs text-muted">
+          <p className="px-4 py-2 text-xs text-muted-foreground">
             Versi {data.version} · {data.environment} · diperiksa {formatTanggalWaktu(data.time)}
           </p>
         </>
@@ -99,7 +99,7 @@ function Row({
 }) {
   return (
     <div className="flex items-center justify-between gap-4 px-4 py-2.5">
-      <dt className="flex items-center gap-2 text-muted">
+      <dt className="flex items-center gap-2 text-muted-foreground">
         <Icon aria-hidden className="size-4" />
         {label}
       </dt>

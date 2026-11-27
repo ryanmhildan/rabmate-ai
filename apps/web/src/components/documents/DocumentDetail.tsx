@@ -108,7 +108,7 @@ export function DocumentDetail() {
                   </Info>
                 )}
               </dl>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-muted-foreground">
                 Isi lengkap ada pada berkas PDF tersimpan. Pembatalan dilakukan dari halaman sumbernya.
               </p>
             </Card>
@@ -139,8 +139,8 @@ export function DocumentDetail() {
                       </a>
                     </div>
                   </div>
-                  <p className="text-xs text-muted">{formatBytes(f.size_bytes)}</p>
-                  <p className="font-mono text-[11px] break-all text-muted" title="SHA-256 berkas">
+                  <p className="text-xs text-muted-foreground">{formatBytes(f.size_bytes)}</p>
+                  <p className="font-mono text-[11px] break-all text-muted-foreground" title="SHA-256 berkas">
                     {f.sha256}
                   </p>
                 </li>
@@ -158,7 +158,7 @@ export function DocumentDetail() {
               </Info>
               <Info label="Versi skema">{d.schema_version}</Info>
             </dl>
-            <p className="text-xs text-muted">
+            <p className="text-xs text-muted-foreground">
               16 karakter pertama kode verifikasi tercetak di kaki setiap halaman PDF.
             </p>
           </Card>
@@ -221,14 +221,14 @@ function RabSnapshotCard({ s }: { s: RabSnapshot }) {
         )}
         <KeyFigure label="Total" value={formatMoney(s.totals.grand_total, s.rab.currency)} />
       </dl>
-      {s.totals.amount_in_words && <p className="text-xs text-muted italic">Terbilang: {s.totals.amount_in_words}</p>}
+      {s.totals.amount_in_words && <p className="text-xs text-muted-foreground italic">Terbilang: {s.totals.amount_in_words}</p>}
     </Card>
   );
 }
 
 function BackLink() {
   return (
-    <Link href="/dokumen" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
+    <Link href="/dokumen" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke daftar dokumen
     </Link>
@@ -238,7 +238,7 @@ function BackLink() {
 function Info({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs text-muted">{label}</dt>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="mt-0.5">{children}</dd>
     </div>
   );

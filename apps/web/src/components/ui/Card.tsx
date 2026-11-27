@@ -10,12 +10,12 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-lg border border-border bg-surface">
-      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-        <h2 className="text-[15px] font-semibold">{title}</h2>
+    <section className="rounded-xl border bg-card text-card-foreground shadow-sm">
+      <header className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
+        <h2 className="leading-none font-semibold">{title}</h2>
         {actions}
       </header>
-      <div className="space-y-3 p-4">{children}</div>
+      <div className="space-y-3 px-5 pb-5">{children}</div>
     </section>
   );
 }

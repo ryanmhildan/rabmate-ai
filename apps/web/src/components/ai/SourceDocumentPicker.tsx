@@ -100,11 +100,11 @@ export function SourceDocumentPicker({
           <FileUp aria-hidden className="size-3.5" />
           {uploading ? "Mengunggah…" : "Unggah berkas"}
         </label>
-        <span className="text-xs text-muted">
+        <span className="text-xs text-muted-foreground">
           {status.accepted_files} · maks. {status.upload_max_mb} MB
         </span>
       </div>
-      <p className="flex items-start gap-1.5 text-xs text-muted">
+      <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
         <ScanText aria-hidden className="mt-0.5 size-3.5 shrink-0" />
         {status.ocr.available
           ? `OCR tersedia (${status.ocr.message}). Halaman hasil scan dan gambar dibaca dengan OCR.`
@@ -129,7 +129,7 @@ export function SourceDocumentPicker({
       </Field>
       {documents.isError && <p className="text-xs text-danger">{errorMessage(documents.error)}</p>}
       {selected && (
-        <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+        <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           Diunggah {selected.uploaded_by.full_name}.
           <a
             href={sourceDocumentFileUrl(selected.id)}

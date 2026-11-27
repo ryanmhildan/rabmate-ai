@@ -45,7 +45,7 @@ function describeValue(field: string, value: unknown): string {
 export function ChangeList({ changes }: { changes: AuditEntry["changes"] }) {
   if (!changes) return null;
   return (
-    <ul className="mt-1 space-y-0.5 text-xs text-muted">
+    <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
       {Object.entries(changes).map(([field, change]) => (
         <li key={field} className="break-words">
           <span className="text-foreground/80">{FIELD_LABELS[field] ?? field}</span>
@@ -71,9 +71,9 @@ export function AuditItem({ entry, showSummary = true }: { entry: AuditEntry; sh
         <p className="text-sm">
           <span className="font-medium">{entry.actor?.full_name ?? "Sistem"}</span>{" "}
           {auditActionLabel(entry.action).toLowerCase()}
-          {showSummary && entry.summary && <span className="text-muted"> · {entry.summary}</span>}
+          {showSummary && entry.summary && <span className="text-muted-foreground"> · {entry.summary}</span>}
         </p>
-        <time dateTime={entry.created_at} className="text-xs text-muted">
+        <time dateTime={entry.created_at} className="text-xs text-muted-foreground">
           {formatTanggalWaktu(entry.created_at)}
         </time>
       </div>
@@ -96,7 +96,7 @@ export function AuditList({ entityType, entityId, pageSize = 10 }: Props) {
     placeholderData: keepPreviousData,
   });
 
-  if (list.isPending) return <p className="text-sm text-muted">Memuat aktivitas…</p>;
+  if (list.isPending) return <p className="text-sm text-muted-foreground">Memuat aktivitas…</p>;
   if (list.isError) {
     return (
       <p className="text-sm text-danger">
@@ -107,7 +107,7 @@ export function AuditList({ entityType, entityId, pageSize = 10 }: Props) {
       </p>
     );
   }
-  if (list.data.total === 0) return <p className="text-sm text-muted">Belum ada aktivitas.</p>;
+  if (list.data.total === 0) return <p className="text-sm text-muted-foreground">Belum ada aktivitas.</p>;
 
   return (
     <div className="space-y-3">

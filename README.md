@@ -53,7 +53,7 @@ Tiga prinsip yang dipegang di seluruh aplikasi:
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/rab.jpg" alt="Ruang kerja RAB"><br><sub><b>Ruang kerja RAB:</b> versi, item bersumber, ringkasan biaya dengan grand total ditandai stabilo, dokumen terbit.</sub></td>
+    <td width="50%"><img src="docs/images/rab.jpg" alt="Ruang kerja RAB"><br><sub><b>Ruang kerja RAB:</b> versi, langkah berikutnya, item bersumber, ringkasan biaya, dan dokumen terbit; sidebar diciutkan jadi ikon (Ctrl+B).</sub></td>
     <td width="50%"><img src="docs/images/chat-proyek.jpg" alt="Chat proyek dengan asisten AI lokal"><br><sub><b>Chat proyek:</b> jawaban model lokal dengan kutipan sumber [S2] dan data yang dipakai.</sub></td>
   </tr>
   <tr>
@@ -63,7 +63,7 @@ Tiga prinsip yang dipegang di seluruh aplikasi:
 </table>
 
 <sub>Semua tangkapan layar memakai data demo (berlabel "(Demo)"). Tampilan punya tema terang, gelap, dan
-ikuti sistem (menu pengguna, kanan atas); arah visualnya "Tinta & Stabilo" dijelaskan di
+ikuti sistem (menu akun di avatar, kanan atas); arah visualnya (shadcn/ui netral) dijelaskan di
 [DESIGN.md](DESIGN.md).</sub>
 
 ## Alur kerja
@@ -170,7 +170,7 @@ ditolak di `APP_ENV=production`.
 
 | Pembaruan | Isi | Catatan |
 |---|---|---|
-| Tampilan "Tinta & Stabilo" | Palet biru tinta + aksen stabilo pada satu angka kunci per layar, font Plus Jakarta Sans, tema terang/gelap/ikuti sistem, dashboard "Perlu tindakan" | [DESIGN.md](DESIGN.md) |
+| Tampilan shadcn/ui netral | Sidebar yang bisa diciutkan (Ctrl+B) dengan menu per tahap kerja, palet perintah Ctrl+K, dashboard dengan kartu ringkasan, grafik tagihan vs pembayaran, progres tahap proyek, dan aktivitas; tema terang/gelap/ikuti sistem | [DESIGN.md](DESIGN.md) |
 | Kop surat per organisasi | Unggah PNG/JPEG di **Pengaturan → Template dokumen**; dicetak selebar halaman di halaman pertama semua PDF, judul dokumen di tengah di bawahnya | [ADR-048](docs/DECISIONS.md) |
 | Pratinjau PDF di dalam web | Pratinjau dan PDF dokumen terbit dibuka di jendela dalam aplikasi (pdf.js), jadi tetap tampil di browser yang tidak punya penampil PDF, termasuk ponsel | [ADR-049](docs/DECISIONS.md) |
 | AI lewat API | `AI_PROVIDER=api`: asisten memakai API kompatibel OpenAI (Groq, Gemini, OpenRouter) tanpa Hermes/Ollama; UI menyebut host yang menerima data | [ADR-050](docs/DECISIONS.md) |
@@ -258,5 +258,5 @@ Hasil tinjauan keamanan: [SECURITY.md](docs/SECURITY.md).
 | [LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md) | Setup lokal, data demo, AI lokal, OCR, troubleshooting |
 | [SECURITY.md](docs/SECURITY.md) | Kontrol keamanan, hasil pemeriksaan, risiko yang diterima |
 | [DEPLOYMENT.md](docs/DEPLOYMENT.md) | Checklist deployment, uji asap, rollback |
-| [DESIGN.md](DESIGN.md) | Arah visual "Tinta & Stabilo": palet, tipografi, aturan aksen, tema |
+| [DESIGN.md](DESIGN.md) | Arah visual (shadcn/ui netral): palet, tipografi, tata letak, navigasi, tema |
 

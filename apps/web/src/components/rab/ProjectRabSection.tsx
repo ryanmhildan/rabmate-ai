@@ -41,10 +41,10 @@ export function ProjectRabSection({ project }: { project: Project }) {
         ) : undefined
       }
     >
-      {list.isPending && <p className="text-sm text-muted">Memuat RAB…</p>}
+      {list.isPending && <p className="text-sm text-muted-foreground">Memuat RAB…</p>}
       {list.isError && <p className="text-sm text-danger">{errorMessage(list.error)}</p>}
       {list.data?.total === 0 && (
-        <p className="text-sm text-muted">
+        <p className="text-sm text-muted-foreground">
           Belum ada RAB.{" "}
           {!accepts && "RAB baru hanya dapat dibuat untuk proyek prospek, berjalan, atau ditunda."}
         </p>
@@ -56,7 +56,7 @@ export function ProjectRabSection({ project }: { project: Project }) {
               <Link href={`/rab/${r.id}`} className="font-medium text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                 {r.title}
               </Link>
-              <div className="font-mono text-xs text-muted">
+              <div className="font-mono text-xs text-muted-foreground">
                 {r.number} · v{r.latest_version_no}
               </div>
             </div>
