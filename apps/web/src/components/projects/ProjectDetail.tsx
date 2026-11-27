@@ -236,7 +236,7 @@ export function ProjectDetail() {
 
 function BackLink() {
   return (
-    <Link href="/proyek" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
+    <Link href="/proyek" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke daftar proyek
     </Link>

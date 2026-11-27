@@ -136,7 +136,7 @@ export function ProjectsPage() {
               {items.map((p) => (
                 <tr key={p.id} className="hover:bg-surface-muted/50">
                   <Td>
-                    <Link href={`/proyek/${p.id}`} className="font-medium text-primary hover:underline">
+                    <Link href={`/proyek/${p.id}`} className="font-medium text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                       {p.name}
                     </Link>
                     <div className="text-xs text-muted">{p.number}</div>

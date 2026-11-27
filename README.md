@@ -8,7 +8,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.144-009688?logo=fastapi&logoColor=white)](services/api)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](apps/web)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](docker-compose.yml)
-[![AI lokal](https://img.shields.io/badge/AI-Hermes%20%2B%20Ollama%20(lokal)-8A2BE2)](docs/LOCAL_DEVELOPMENT.md#7-ai-lokal-hermes-agent--model-lokal--fase-8)
+[![AI](https://img.shields.io/badge/AI-Hermes%20lokal%20%7C%20API%20OpenAI--compatible-8A2BE2)](#asisten-ai-opsional)
 [![Tes](https://img.shields.io/badge/tes-534%20backend%20%C2%B7%20188%20frontend-brightgreen)](#pengujian)
 [![Status](https://img.shields.io/badge/status-MVP%20selesai-success)](docs/PROJECT_PLAN.md#6-kriteria-mvp-selesai)
 
@@ -32,9 +32,10 @@ Tiga prinsip yang dipegang di seluruh aplikasi:
   dihitung backend dengan `Decimal`; dokumen yang terbit dibekukan sebagai snapshot + SHA-256.
 - **Setiap harga punya sumber.** Harga katalog menyimpan pemasok/referensi dan status verifikasi;
   harga tanpa sumber tidak pernah dianggap terverifikasi.
-- **AI hanya membantu, manusia yang memutuskan.** Asisten berjalan lokal (Hermes Agent + Ollama,
-  tanpa fallback cloud), hanya membaca data lewat tool read-only, dan tidak pernah mengubah RAB atau
-  menerbitkan dokumen tanpa tinjauan pengguna.
+- **AI hanya membantu, manusia yang memutuskan.** Asisten berjalan lokal (Hermes Agent + Ollama)
+  atau, bila dipilih, lewat API kompatibel OpenAI seperti Groq atau Gemini. Ia hanya membaca data
+  lewat tool read-only dan tidak pernah mengubah RAB atau menerbitkan dokumen tanpa tinjauan
+  pengguna.
 
 ## Fitur
 
@@ -45,7 +46,7 @@ Tiga prinsip yang dipegang di seluruh aplikasi:
 | **Dokumen** | Pratinjau PDF langsung di dalam web (tanpa harus mengunduh), penerbitan idempoten dengan nomor resmi, snapshot beku + berkas PDF/XLSX tersimpan, kode verifikasi di setiap halaman, template per organisasi, kop surat gambar unggahan sendiri |
 | **Penawaran & invoice** | Penawaran dari RAB disetujui dengan termin (persen/nominal), respons klien, invoice per termin atau manual, pembayaran parsial dengan alokasi dan sisa tagihan |
 | **SPK & BAST** | SPK dari penawaran yang diterima, BAST sebagian/akhir dengan kontrol volume kumulatif terhadap kontrak |
-| **Asisten AI lokal** | Draft item RAB dari deskripsi, ekstraksi item dari teks atau **berkas PDF/XLSX/CSV** (OCR opsional) dengan rujukan halaman & baris, **chat proyek** yang menjawab dari data proyek/RAB/katalog dengan kutipan sumber dan peringatan otomatis |
+| **Asisten AI** (lokal atau API) | Draft item RAB dari deskripsi, ekstraksi item dari teks atau **berkas PDF/XLSX/CSV** (OCR opsional) dengan rujukan halaman & baris, **chat proyek** yang menjawab dari data proyek/RAB/katalog dengan kutipan sumber dan peringatan otomatis |
 | **Tata kelola** | 6 peran (Owner, Project Manager, Estimator, Finance, Approver, Viewer), isolasi data per organisasi, audit log, dashboard ringkasan |
 
 ## Tangkapan layar
@@ -72,7 +73,7 @@ flowchart LR
     K["Klien"] --> P["Proyek"]
     P --> R["RAB<br/>item + harga bersumber"]
     C[("Katalog harga")] -.->|"harga & kandidat"| R
-    AI{{"Asisten AI lokal"}} -.->|"draft / ekstraksi berkas<br/>ditinjau pengguna"| R
+    AI{{"Asisten AI"}} -.->|"draft / ekstraksi berkas<br/>ditinjau pengguna"| R
     R --> A{"Approval"}
     A -->|"disetujui"| D["Dokumen RAB terbit<br/>snapshot + PDF/XLSX"]
     A -->|"disetujui"| Q["Penawaran<br/>termin 30/40/30"]
@@ -89,7 +90,7 @@ pernah berubah.
 
 ```mermaid
 flowchart LR
-    U([Browser]) --> W["Next.js 16<br/>apps/web · :3000"]
+    U([Browser]) --> W["Next.js 16<br/>apps/web · :3700"]
     W -->|"/api/* (rewrite)"| API["FastAPI<br/>services/api · :8000"]
     API --> DB[("PostgreSQL 17<br/>:5432")]
     API -->|"loopback saja,<br/>toolset diverifikasi"| H["Hermes Agent<br/>127.0.0.1:8642"]
@@ -123,7 +124,7 @@ cd ..\..
 powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
 ```
 
-Buka <http://localhost:3000>. Tanpa data demo, buat admin pertama untuk organisasi Anda (kata sandi
+Buka <http://localhost:3700>. Tanpa data demo, buat admin pertama untuk organisasi Anda (kata sandi
 diminta secara interaktif):
 
 ```powershell
@@ -134,13 +135,13 @@ cd services\api
 Panduan lengkap, perintah manual, dan troubleshooting:
 [LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md).
 
-**Port 3000 bentrok?** Bila port 3000 dipakai atau dipantau aplikasi lain, jalankan web di port lain
-dan izinkan origin-nya di `.env`, lalu nyalakan ulang API:
+**Port 3700 bentrok?** Bila port 3700 dipakai aplikasi lain, jalankan web di port lain dan izinkan
+origin-nya di `.env`, lalu nyalakan ulang API:
 
 ```powershell
-# .env: CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:3100
+# .env: CORS_ALLOWED_ORIGINS=http://localhost:3700,http://127.0.0.1:3700,http://localhost:3800
 cd apps\web
-npm run dev -- -p 3100
+npx next dev -p 3800
 ```
 
 Server web punya `GET /health` (tanpa login) untuk memastikan ia hidup; kesehatan API ada di
@@ -172,14 +173,30 @@ ditolak di `APP_ENV=production`.
 | Tampilan "Tinta & Stabilo" | Palet biru tinta + aksen stabilo pada satu angka kunci per layar, font Plus Jakarta Sans, tema terang/gelap/ikuti sistem, dashboard "Perlu tindakan" | [DESIGN.md](DESIGN.md) |
 | Kop surat per organisasi | Unggah PNG/JPEG di **Pengaturan → Template dokumen**; dicetak selebar halaman di halaman pertama semua PDF, judul dokumen di tengah di bawahnya | [ADR-048](docs/DECISIONS.md) |
 | Pratinjau PDF di dalam web | Pratinjau dan PDF dokumen terbit dibuka di jendela dalam aplikasi (pdf.js), jadi tetap tampil di browser yang tidak punya penampil PDF, termasuk ponsel | [ADR-049](docs/DECISIONS.md) |
+| AI lewat API | `AI_PROVIDER=api`: asisten memakai API kompatibel OpenAI (Groq, Gemini, OpenRouter) tanpa Hermes/Ollama; UI menyebut host yang menerima data | [ADR-050](docs/DECISIONS.md) |
 
 Dokumen yang sudah terbit tidak ikut berubah oleh pembaruan ini; PDF-nya disimpan saat terbit.
 
-## AI lokal (opsional)
+## Asisten AI (opsional)
 
-Fitur non-AI berjalan penuh tanpa AI. Untuk mengaktifkan asisten, pasang Ollama dan Hermes Agent
-dengan profil khusus RABmate (tanpa toolset terminal/file/web), lalu setel `AI_ENABLED=true` dan
-`HERMES_API_KEY` di `.env`. Langkah, kebutuhan perangkat, dan hasil uji dengan `qwen2.5:3b` ada di
+Fitur non-AI berjalan penuh tanpa AI. Ada dua cara mengaktifkan asisten.
+
+**Lewat API (paling mudah, ada yang gratis).** Buat kunci di konsol penyedia, misalnya Groq
+(gratis tanpa kartu, dengan batas harian), isi `.env`, lalu nyalakan ulang API:
+
+```
+AI_ENABLED=true
+AI_PROVIDER=api
+AI_API_BASE_URL=https://api.groq.com/openai/v1
+AI_API_KEY=<kunci dari console.groq.com>
+AI_API_MODEL=openai/gpt-oss-120b
+```
+
+Contoh URL Gemini dan OpenRouter ada di `.env.example`. Di mode ini isi permintaan, termasuk data
+proyek, RAB, dan harga, dikirim ke penyedia tersebut, dan kartu asisten menyebutkannya.
+
+**Lokal dengan Hermes.** Pasang Ollama dan Hermes Agent dengan profil khusus RABmate (tanpa toolset
+terminal/file/web), lalu setel `AI_ENABLED=true` dan `HERMES_API_KEY` di `.env`. Langkah, kebutuhan perangkat, dan hasil uji dengan `qwen2.5:3b` ada di
 [LOCAL_DEVELOPMENT §7](docs/LOCAL_DEVELOPMENT.md#7-ai-lokal-hermes-agent--model-lokal--fase-8).
 
 > Dengan model kecil (3B), ekstraksi tabel dari berkas layak dipakai dengan tinjauan; chat berguna
@@ -235,7 +252,7 @@ Hasil tinjauan keamanan: [SECURITY.md](docs/SECURITY.md).
 |---|---|
 | [PROJECT_PLAN.md](docs/PROJECT_PLAN.md) | Rencana, ringkasan tiap fase, kriteria MVP |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arsitektur, alur data, workflow AI, keamanan ringkas |
-| [DECISIONS.md](docs/DECISIONS.md) | Catatan keputusan teknis (ADR-001 s.d. ADR-049) |
+| [DECISIONS.md](docs/DECISIONS.md) | Catatan keputusan teknis (ADR-001 s.d. ADR-050) |
 | [API.md](docs/API.md) | Endpoint REST `/api/v1` beserta izinnya |
 | [DATABASE.md](docs/DATABASE.md) | Skema, relasi, constraint, migrasi |
 | [LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md) | Setup lokal, data demo, AI lokal, OCR, troubleshooting |

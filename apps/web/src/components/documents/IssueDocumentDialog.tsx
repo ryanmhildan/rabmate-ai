@@ -67,7 +67,7 @@ function IssueForm({ endpoint, summary, points = DEFAULT_POINTS, onClose, onIssu
     <div className="space-y-4 text-sm">
       <FormError message={error} />
       {existingId && (
-        <Link href={`/dokumen/${existingId}`} className="text-primary hover:underline">
+        <Link href={`/dokumen/${existingId}`} className="text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
           Lihat dokumen yang sudah terbit
         </Link>
       )}

@@ -36,7 +36,7 @@ powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
 
 | Layanan | URL |
 |---|---|
-| Web (Next.js) | <http://localhost:3000> |
+| Web (Next.js) | <http://localhost:3700> |
 | API (FastAPI) | <http://127.0.0.1:8000/api/v1/health> |
 | Dokumentasi OpenAPI | <http://127.0.0.1:8000/api/v1/docs> |
 | PostgreSQL | `127.0.0.1:5432` (hanya loopback) |
@@ -143,7 +143,7 @@ lokal**), jalankan `scripts\setup.ps1`, lalu `seed-demo` lagi.
   sebenarnya dilayani adalah **32.768 token** (lihat §7.2). Hasil uji ada di §7.4.
 
 Tanpa AI (`AI_ENABLED=false`, default), aplikasi berjalan normal: dashboard menampilkan
-"AI lokal (Hermes): Belum dikonfigurasi" dan kartu "Asisten AI lokal" di halaman RAB hanya
+"Asisten AI: Belum dikonfigurasi" dan kartu "Asisten AI" di halaman RAB hanya
 menampilkan status.
 
 ### 7.1 Apa yang dikerjakan AI
@@ -400,7 +400,7 @@ memeriksa sumber yang ditampilkan.
 | Koneksi DB lambat (±8 detik) atau Alembic tampak "hang" | URL memakai `localhost`, yang di Windows di-resolve ke `::1` lebih dulu. Gunakan `127.0.0.1` di `DATABASE_URL`/`TEST_DATABASE_URL` (default `.env.example`). |
 | `docker compose` error `Set POSTGRES_PASSWORD in .env` | `.env` belum dibuat. Jalankan `scripts\setup.ps1` atau salin `.env.example`. |
 | Password DB di `.env` diganti tetapi login DB gagal | Password PostgreSQL hanya diset saat volume pertama kali dibuat. Kembalikan password lama, atau `docker compose down -v` (menghapus data). |
-| Port 5432/8000/3000 sudah dipakai | Ubah `POSTGRES_PORT` di `.env` (dan URL DB), atau hentikan proses lain. |
+| Port 5432/8000/3700 sudah dipakai | Ubah `POSTGRES_PORT` di `.env` (dan URL DB), atau hentikan proses lain. |
 | `running scripts is disabled on this system` | Jalankan skrip dengan `powershell -ExecutionPolicy Bypass -File ...`. |
 | Dashboard: "API tidak dapat dihubungi" | API belum berjalan di `127.0.0.1:8000`, atau `API_INTERNAL_URL` salah saat build. |
 | Asisten AI: "Konfigurasi tidak aman: terminal, …" | Profil Hermes masih mengaktifkan toolset bawaan. Matikan lewat `hermes tools`, atau tambahkan toolset yang memang diizinkan ke `HERMES_ALLOWED_TOOLSETS`. |

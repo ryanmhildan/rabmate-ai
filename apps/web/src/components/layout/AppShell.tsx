@@ -1,13 +1,28 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { Breadcrumb } from "./Breadcrumb";
+import { CommandPalette } from "./CommandPalette";
 import { Sidebar } from "./Sidebar";
 import { UserMenu } from "./UserMenu";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  // Ctrl+K (Cmd+K on Mac) opens the palette from anywhere, including inside form fields.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setDrawerOpen(false);
+        setPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -60,10 +75,22 @@ export function AppShell({ children }: { children: ReactNode }) {
             Menu
           </button>
           <Breadcrumb />
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            aria-label="Cari (Ctrl+K)"
+            aria-keyshortcuts="Control+K Meta+K"
+            className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-border-control px-2.5 text-sm text-muted hover:bg-surface-muted hover:text-foreground sm:min-h-9"
+          >
+            <Search aria-hidden className="size-4" />
+            <span className="hidden sm:inline">Cari</span>
+            <kbd className="hidden rounded border border-border px-1 font-sans text-xs md:inline">Ctrl K</kbd>
+          </button>
           <UserMenu />
         </header>
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }

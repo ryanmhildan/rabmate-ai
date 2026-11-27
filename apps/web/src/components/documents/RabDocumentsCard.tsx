@@ -1,9 +1,8 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, FileSignature, FileSpreadsheet, FileUp, Stamp } from "lucide-react";
+import { Download, FileSpreadsheet, FileUp, Stamp } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -34,8 +33,6 @@ export function RabDocumentsCard({
   const canReadDocuments = useCan("documents.read");
   const queryClient = useQueryClient();
   const [issuing, setIssuing] = useState(false);
-  const [quoting, setQuoting] = useState(false);
-  const router = useRouter();
   const queryKey = ["documents", "list", { rab_version_id: version.id }];
 
   const documents = useQuery({
@@ -75,7 +72,7 @@ export function RabDocumentsCard({
 
       {approved && !active && documents.isSuccess && (
         canIssue ? (
-          <Button size="sm" onClick={() => setIssuing(true)}>
+          <Button size="sm" variant="secondary" onClick={() => setIssuing(true)}>
             <Stamp aria-hidden className="size-4" />
             Terbitkan dokumen
           </Button>
@@ -84,31 +81,6 @@ export function RabDocumentsCard({
             Versi ini sudah disetujui dan siap diterbitkan oleh pengguna dengan izin penerbitan.
           </p>
         )
-      )}
-      {approved && canWrite && (
-        <Button
-          size="sm"
-          variant="secondary"
-          loading={quoting}
-          onClick={async () => {
-            setQuoting(true);
-            try {
-              const quotation = await api.post<{ id: string; number: string }>("/quotations", {
-                rab_version_id: version.id,
-              });
-              void queryClient.invalidateQueries({ queryKey: ["quotations"] });
-              toast.success(`Penawaran ${quotation.number} dibuat.`);
-              router.push(`/penawaran/${quotation.id}`);
-            } catch (error) {
-              toast.error(errorMessage(error));
-            } finally {
-              setQuoting(false);
-            }
-          }}
-        >
-          <FileSignature aria-hidden className="size-4" />
-          Buat penawaran
-        </Button>
       )}
       {!approved && !active && (
         <p className="text-xs text-muted">Dokumen resmi dapat diterbitkan setelah versi disetujui.</p>
@@ -120,7 +92,7 @@ export function RabDocumentsCard({
           {items.map((d) => (
             <li key={d.id} className="space-y-1 p-2.5 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Link href={`/dokumen/${d.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary hover:underline">
+                <Link href={`/dokumen/${d.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                   {d.number}
                 </Link>
                 <StatusBadge tone={DOCUMENT_STATUS[d.status].tone}>{DOCUMENT_STATUS[d.status].label}</StatusBadge>

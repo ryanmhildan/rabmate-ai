@@ -73,7 +73,7 @@ export function QuotationsPage() {
           description={
             <>
               Buat penawaran dari halaman RAB setelah versinya disetujui (kartu “Dokumen &amp; ekspor” →
-              Buat penawaran). <Link href="/rab?status=approved" className="text-primary hover:underline">Lihat RAB disetujui</Link>
+              Buat penawaran). <Link href="/rab?status=approved" className="text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">Lihat RAB disetujui</Link>
             </>
           }
         />
@@ -106,7 +106,7 @@ export function QuotationsPage() {
               {items.map((x) => (
                 <tr key={x.id} className="hover:bg-surface-muted/50">
                   <Td>
-                    <Link href={`/penawaran/${x.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary hover:underline">
+                    <Link href={`/penawaran/${x.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                       {x.number}
                     </Link>
                     <div className="text-xs text-muted">

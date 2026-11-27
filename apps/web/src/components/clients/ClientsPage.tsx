@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -26,7 +27,9 @@ export function ClientsPage() {
   const canWrite = useCan("clients.write");
   const canDelete = useCan("clients.delete");
   const queryClient = useQueryClient();
-  const [q, setQ] = useState("");
+  // /klien?q=… (from the command palette) prefills the search.
+  const initialQ = useSearchParams().get("q") ?? "";
+  const [q, setQ] = useState(initialQ);
   const [active, setActive] = useState<"" | "true" | "false">("true");
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<Client | null>(null);

@@ -86,7 +86,7 @@ _MODEL_LOCK = threading.Lock()
 class AiDisabledError(AppError):
     status_code = 503
     code = "ai_disabled"
-    message = "Asisten AI lokal belum diaktifkan. Fitur lain tetap dapat digunakan."
+    message = "Asisten AI belum diaktifkan. Fitur lain tetap dapat digunakan."
 
 
 class AiNotReadyError(AppError):
@@ -496,11 +496,11 @@ def _extract_document(
 
 
 def with_model(settings: Settings, work: Callable[[Outcome], dict[str, Any] | None]) -> Outcome:
-    """Runs `work` while holding the local model; turns every failure into a user-safe outcome."""
+    """Runs `work` while holding the model; turns every failure into a user-safe outcome."""
     outcome = Outcome()
     if not _MODEL_LOCK.acquire(timeout=settings.ai_request_timeout_seconds):
         outcome.error_code = "ai_busy"
-        outcome.error_message = "AI lokal sedang melayani permintaan lain. Coba lagi nanti."
+        outcome.error_message = "AI sedang melayani permintaan lain. Coba lagi nanti."
         return outcome
     try:
         outcome.result = work(outcome)
@@ -675,7 +675,7 @@ def source_reference(run: AiRun, source: dict[str, Any]) -> str | None:
 
 
 def _document_source(run: AiRun, source: dict[str, Any]) -> str:
-    return f"{source_reference(run, source)}, diekstrak AI lokal, belum diverifikasi"[:500]
+    return f"{source_reference(run, source)}, diekstrak AI, belum diverifikasi"[:500]
 
 
 def apply_run(
@@ -699,7 +699,7 @@ def apply_run(
         raise BusinessValidationError("Setiap baris hasil AI hanya boleh dipilih sekali.")
 
     position = max((i.position for i in version.items), default=0)
-    marker = f"Disusun dengan bantuan AI lokal ({KIND_LABELS[run.kind].lower()}); periksa kembali."
+    marker = f"Disusun dengan bantuan AI ({KIND_LABELS[run.kind].lower()}); periksa kembali."
     for n, chosen in enumerate(payload.items):
         loc = ["body", "items", n]
         if chosen.index >= len(sources):

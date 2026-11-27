@@ -56,7 +56,7 @@ export function ComparePage() {
     <div className="space-y-5">
       <Link
         href={`/rab/${id}?v=${to || ""}`}
-        className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
+        className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0"
       >
         <ArrowLeft aria-hidden className="size-4" />
         Kembali ke {rab.data.number}
@@ -100,7 +100,7 @@ export function ComparePage() {
               <p className="tabular text-lg font-semibold">{signed(data.grand_total_delta, currency)}</p>
             </Card>
           </div>
-          <Table label="Perbandingan item">
+          <Table label="Perbandingan item" stack={false}>
             <thead>
               <tr>
                 <Th>Status</Th>

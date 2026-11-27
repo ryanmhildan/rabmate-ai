@@ -23,6 +23,9 @@ class OcrStatusOut(BaseModel):
 
 class AiStatusOut(BaseModel):
     enabled: bool
+    # "api": prompts go to provider_host; the UI must say so instead of "local".
+    provider: Literal["hermes", "api"]
+    provider_host: str | None
     state: AgentState
     message: str
     model: str | None

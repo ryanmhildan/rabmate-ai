@@ -87,7 +87,7 @@ export function InvoiceDetail() {
             )}
             {inv.overdue && <StatusBadge tone="danger">Lewat jatuh tempo</StatusBadge>}
             {inv.quotation && (
-              <Link href={`/penawaran/${inv.quotation.id}`} className="text-primary hover:underline">
+              <Link href={`/penawaran/${inv.quotation.id}`} className="text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                 {inv.quotation.number}
                 {inv.payment_term && ` · ${inv.payment_term.name}`}
               </Link>
@@ -460,7 +460,7 @@ function InvoiceLines({ invoice, bare = false }: { invoice: Invoice; bare?: bool
 
 function BackLink() {
   return (
-    <Link href="/invoice" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
+    <Link href="/invoice" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke daftar invoice
     </Link>

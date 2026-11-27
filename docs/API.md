@@ -207,7 +207,7 @@ terbit, BAST menunggu review). `PUT /document-settings` menerima `spk_terms` dan
 
 | Metode & path | Izin | Keterangan |
 |---|---|---|
-| `GET /ai/status` | login (`org.read`) | `{enabled, state: disabled\|ready\|unavailable\|unsafe, message, model, toolsets}`; `?fresh=true` melewati cache 30 detik |
+| `GET /ai/status` | login (`org.read`) | `{enabled, provider: hermes\|api, provider_host, state: disabled\|ready\|unavailable\|unsafe, message, model, toolsets}`; `?fresh=true` melewati cache 30 detik; `provider_host` hanya terisi di mode `api` (ADR-050) |
 | `POST /rab/{id}/versions/{n}/ai-runs` | `ai.use` + `rab.write` | `{kind: rab_draft, description}` atau `{kind: extract_items, text, source_label?, number_format: id\|en}`; versi draft; 503 `ai_disabled`/`ai_unavailable`/`ai_unsafe_config`; 409 `ai_busy`; → 202 run (diproses di latar belakang) |
 | `GET /rab/{id}/versions/{n}/ai-runs` | `rab.read` | 20 run terakhir versi tsb. |
 | `GET /ai-runs/{id}` | `rab.read` | Status, input, `context`, hasil (item + peringatan + asumsi/pertanyaan), error, model, `can_apply` |

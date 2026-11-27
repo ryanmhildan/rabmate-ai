@@ -106,7 +106,7 @@ function SpkList() {
         description={
           <>
             SPK dibuat dari penawaran yang sudah terbit dan diterima klien (halaman penawaran → Buat SPK).{" "}
-            <Link href="/penawaran" className="text-primary hover:underline">
+            <Link href="/penawaran" className="text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
               Lihat penawaran
             </Link>
           </>
@@ -156,7 +156,7 @@ function SpkList() {
           {items.map((x) => (
             <tr key={x.id} className="hover:bg-surface-muted/50">
               <Td>
-                <Link href={`/spk-bast/spk/${x.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary hover:underline">
+                <Link href={`/spk-bast/spk/${x.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                   {x.number ?? "Draft"}
                 </Link>
                 <div className="text-xs text-muted">{x.quotation.number}</div>
@@ -270,7 +270,7 @@ function BastList() {
           {items.map((x) => (
             <tr key={x.id} className="hover:bg-surface-muted/50">
               <Td>
-                <Link href={`/spk-bast/bast/${x.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary hover:underline">
+                <Link href={`/spk-bast/bast/${x.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                   {x.number ?? "Draft"}
                 </Link>
                 <div className="text-xs text-muted">{x.spk.number}</div>

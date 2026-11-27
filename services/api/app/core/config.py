@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     db_connect_timeout_seconds: int = Field(default=5, ge=1, le=60)
 
     secret_key: SecretStr = SecretStr(INSECURE_SECRET_PLACEHOLDER)
-    cors_allowed_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
+    cors_allowed_origins: Annotated[list[str], NoDecode] = ["http://localhost:3700"]
     enable_api_docs: bool = True
 
     timezone: str = "Asia/Jakarta"
@@ -71,9 +71,16 @@ class Settings(BaseSettings):
     # External price search provider. "none" = not configured (no fake results, ever).
     price_search_provider: Literal["none"] = "none"
 
-    # Local AI through Hermes Agent's API server (ADR-040). Never falls back to a cloud provider.
     ai_enabled: bool = False
-    # Must be a loopback address: business data never leaves this machine through the adapter.
+    # "hermes": local Hermes Agent (ADR-040). "api": an OpenAI-compatible chat API (ADR-050),
+    # which sends prompts and business data to that provider. No fallback between the two.
+    ai_provider: Literal["hermes", "api"] = "hermes"
+    # Base URL that ends before /chat/completions, e.g. https://api.groq.com/openai/v1.
+    ai_api_base_url: str = ""
+    ai_api_key: SecretStr = SecretStr("")
+    ai_api_model: str = Field(default="", max_length=200)
+
+    # Must be a loopback address: business data never leaves this machine through Hermes.
     hermes_base_url: str = "http://127.0.0.1:8642"
     hermes_api_key: SecretStr = SecretStr("")
     # The "model" Hermes exposes = the profile name (API_SERVER_MODEL_NAME), e.g. "rabmate".
@@ -125,18 +132,45 @@ class Settings(BaseSettings):
         host = (parts.hostname or "").lower()
         if parts.scheme not in ("http", "https") or not host:
             raise ValueError("HERMES_BASE_URL harus berupa URL http(s).")
-        loopback = host == "localhost"
-        if not loopback:
-            try:
-                loopback = ip_address(host).is_loopback
-            except ValueError:
-                loopback = False
-        if not loopback:
+        if not _is_loopback(host):
             raise ValueError(
                 "HERMES_BASE_URL harus alamat lokal (127.0.0.1/localhost): data bisnis tidak "
                 "boleh dikirim ke layanan di luar komputer ini."
             )
         return value.rstrip("/")
+
+    @field_validator("ai_api_base_url")
+    @classmethod
+    def _https_api(cls, value: str) -> str:
+        if not value:
+            return value
+        parts = urlsplit(value)
+        host = parts.hostname or ""
+        # http only to this machine (e.g. Ollama's /v1): the key never crosses a network in clear.
+        if parts.scheme == "http" and host and _is_loopback(host):
+            return value.rstrip("/")
+        if parts.scheme != "https" or not host:
+            raise ValueError("AI_API_BASE_URL harus URL https:// (http hanya untuk 127.0.0.1).")
+        return value.rstrip("/")
+
+    @model_validator(mode="after")
+    def _api_provider_complete(self) -> Settings:
+        if self.ai_enabled and self.ai_provider == "api":
+            missing = [
+                name
+                for name, value in (
+                    ("AI_API_BASE_URL", self.ai_api_base_url),
+                    ("AI_API_MODEL", self.ai_api_model.strip()),
+                )
+                if not value
+            ]
+            if missing:
+                raise ValueError(f"AI_PROVIDER=api membutuhkan {', '.join(missing)}.")
+        return self
+
+    @property
+    def ai_target_url(self) -> str:
+        return self.ai_api_base_url if self.ai_provider == "api" else self.hermes_base_url
 
     @model_validator(mode="after")
     def _production_guards(self) -> Settings:
@@ -161,6 +195,16 @@ class Settings(BaseSettings):
         if self.session_cookie_secure is not None:
             return self.session_cookie_secure
         return self.is_production
+
+
+def _is_loopback(host: str) -> bool:
+    host = host.lower()
+    if host == "localhost":
+        return True
+    try:
+        return ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 @lru_cache

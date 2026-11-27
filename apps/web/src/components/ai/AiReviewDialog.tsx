@@ -428,7 +428,7 @@ function DocumentUsed({ run, documentId }: { run: AiRun; documentId: string }) {
       <p className="flex flex-wrap items-center gap-2">
         Berkas: {doc.filename} ({doc.kind.toUpperCase()}, {formatBytes(doc.size_bytes)}) · format angka{" "}
         {run.input.number_format === "id" ? "Indonesia" : "Inggris"}
-        <a href={sourceDocumentFileUrl(documentId)} className="inline-flex items-center gap-1 text-primary hover:underline">
+        <a href={sourceDocumentFileUrl(documentId)} className="inline-flex items-center gap-1 text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
           <Download aria-hidden className="size-3" />
           Unduh asli
         </a>

@@ -250,7 +250,7 @@ export function ImportPreview({
         </label>
       )}
 
-      <Table label="Pratinjau impor">
+      <Table label="Pratinjau impor" stack={false}>
         <thead>
           <tr>
             <Th>Baris</Th>
@@ -331,7 +331,7 @@ function TemplateLink({ format, label }: { format: "xlsx" | "csv"; label: string
 
 function BackLink() {
   return (
-    <Link href="/katalog-harga" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
+    <Link href="/katalog-harga" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke katalog harga
     </Link>

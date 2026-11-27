@@ -1,1 +1,1 @@
-"""Local AI integration: adapter seam, Hermes client, output parsing helpers."""
+"""AI integration: adapter seam, Hermes and OpenAI-compatible clients, output parsing."""

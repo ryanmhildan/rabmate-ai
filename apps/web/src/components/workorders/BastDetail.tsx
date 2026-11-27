@@ -80,7 +80,7 @@ export function BastDetail() {
             <span className="font-mono text-xs">{bast.number ?? "BAST (belum bernomor)"}</span>
             <StatusBadge tone={DOC_STATUS[bast.status].tone}>{DOC_STATUS[bast.status].label}</StatusBadge>
             <StatusBadge tone="neutral">{BAST_KIND[bast.kind]}</StatusBadge>
-            <Link href={`/spk-bast/spk/${bast.spk.id}`} className="text-primary hover:underline">
+            <Link href={`/spk-bast/spk/${bast.spk.id}`} className="text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
               SPK {bast.spk.number}
             </Link>
           </span>
@@ -543,7 +543,7 @@ function Party({ role, name, title }: { role: string; name: string | null; title
 
 function BackLink() {
   return (
-    <Link href="/spk-bast?tab=bast" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
+    <Link href="/spk-bast?tab=bast" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke daftar BAST
     </Link>

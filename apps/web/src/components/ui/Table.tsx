@@ -1,9 +1,47 @@
-import type { ReactNode, TdHTMLAttributes, ThHTMLAttributes } from "react";
+"use client";
 
-export function Table({ children, label }: { children: ReactNode; label: string }) {
+import { type ReactNode, type TdHTMLAttributes, type ThHTMLAttributes, useLayoutEffect, useRef } from "react";
+
+type TableProps = {
+  children: ReactNode;
+  label: string;
+  /**
+   * On phones each row becomes a card with every cell labelled by its column header (DESIGN.md).
+   * Turn off for tables whose meaning is the side-by-side comparison (version compare, import
+   * previews); those keep a horizontal scroll inside their own box.
+   */
+  stack?: boolean;
+};
+
+export function Table({ children, label, stack = true }: TableProps) {
+  const ref = useRef<HTMLTableElement>(null);
+
+  // Copy each column header onto its cells as data-label, which the phone layout shows as the
+  // cell's caption. Runs after every render so rows added later are labelled too.
+  useLayoutEffect(() => {
+    const table = ref.current;
+    if (!stack || !table) return;
+    // A header that is only screen-reader text ("Aksi") gets no visible caption.
+    const headers = [...table.querySelectorAll("thead th")].map((th) =>
+      th.querySelector(".sr-only:only-child") ? "" : (th.textContent?.trim() ?? ""),
+    );
+    for (const row of table.querySelectorAll("tbody tr")) {
+      [...row.children].forEach((cell, index) => {
+        const header = (cell as HTMLTableCellElement).colSpan > 1 ? "" : (headers[index] ?? "");
+        if (header) cell.setAttribute("data-label", header);
+        else cell.removeAttribute("data-label");
+      });
+    }
+  });
+
   return (
     <div className="overflow-x-auto rounded-lg border border-border bg-surface">
-      <table aria-label={label} className="w-full min-w-[640px] border-collapse text-sm">
+      <table
+        ref={ref}
+        aria-label={label}
+        data-stack={stack ? "" : undefined}
+        className="w-full min-w-[640px] border-collapse text-sm"
+      >
         {children}
       </table>
     </div>

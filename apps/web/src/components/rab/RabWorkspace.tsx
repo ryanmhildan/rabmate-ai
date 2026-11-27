@@ -15,12 +15,13 @@ import { ApiError, api, errorMessage } from "@/lib/api";
 import { useCan } from "@/lib/auth";
 import { formatMoney, formatTanggalWaktu } from "@/lib/format";
 import { RAB_ACTION, RAB_STATUS } from "@/lib/labels";
+import { rabNextStep } from "@/lib/rabNextStep";
 import type { Rab, RabAction, RabItem, RabVersion } from "@/lib/types";
 import { AiAssistantCard } from "@/components/ai/AiAssistantCard";
 import { RabDocumentsCard } from "@/components/documents/RabDocumentsCard";
 import { AdjustmentsDialog } from "./AdjustmentsDialog";
-import { ItemFormDialog } from "./ItemFormDialog";
-import { ApprovalHistory, IssuesCard, ItemsTable, NotesCard, TotalsCard } from "./RabPanels";
+import { ItemFormDialog, itemPayload, toValues } from "./ItemFormDialog";
+import { ApprovalHistory, type InlineField, IssuesCard, ItemsTable, NotesCard, TotalsCard } from "./RabPanels";
 import { TransitionDialog } from "./TransitionDialog";
 
 export const rabKeys = {
@@ -105,6 +106,31 @@ export function RabWorkspace() {
     onError: onMutationError,
   });
 
+  const createQuotation = useMutation({
+    mutationFn: (rabVersionId: string) =>
+      api.post<{ id: string; number: string }>("/quotations", { rab_version_id: rabVersionId }),
+    onSuccess: (quotation) => {
+      void queryClient.invalidateQueries({ queryKey: ["quotations"] });
+      toast.success(`Penawaran ${quotation.number} dibuat.`);
+      router.push(`/penawaran/${quotation.id}`);
+    },
+    onError: onMutationError,
+  });
+
+  /** One inline cell: sends the whole item (the API replaces it) with the changed field. */
+  const saveCell = async (item: RabItem, field: InlineField, value: string) => {
+    try {
+      const saved = await api.put<RabVersion>(`${base}/items/${item.id}`, {
+        ...itemPayload({ ...toValues(item), [field]: value }),
+        row_version: item.row_version,
+      });
+      applyVersion(saved);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) void version.refetch();
+      throw error;
+    }
+  };
+
   const duplicate = useMutation({
     mutationFn: () => api.post<Rab>(`/rab/${id}/duplicate`, { version_no: selected }),
     onSuccess: (copy) => {
@@ -131,6 +157,7 @@ export function RabWorkspace() {
 
   const doc = rab.data;
   const v = version.data;
+  const next = v ? rabNextStep(v, canWrite) : null;
 
   return (
     <div className="space-y-5">
@@ -141,7 +168,7 @@ export function RabWorkspace() {
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-mono text-xs">{doc.number}</span>
             <span>·</span>
-            <Link href={`/proyek/${doc.project.id}`} className="text-primary hover:underline">
+            <Link href={`/proyek/${doc.project.id}`} className="text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
               {doc.project.number} {doc.project.name}
             </Link>
           </span>
@@ -171,7 +198,7 @@ export function RabWorkspace() {
             type="button"
             aria-current={summary.version_no === selected ? "page" : undefined}
             onClick={() => showVersion(summary.version_no)}
-            className={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm ${
+            className={`flex min-h-11 items-center gap-2 rounded-md border px-3 py-1.5 text-sm sm:min-h-0 ${
               summary.version_no === selected
                 ? "border-primary bg-primary-soft text-primary"
                 : "border-border bg-surface hover:bg-surface-muted"
@@ -191,26 +218,40 @@ export function RabWorkspace() {
           <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2 text-sm">
               {!v.editable && <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />}
-              <p>
-                <span className="font-medium">Versi {v.version_no}</span>{" "}
-                <StatusBadge tone={RAB_STATUS[v.status].tone}>{RAB_STATUS[v.status].label}</StatusBadge>
-                <span className="block text-xs text-muted sm:inline sm:pl-2">
-                  {lockedReason(v)}
-                  {v.submitted_at && ` Diajukan ${formatTanggalWaktu(v.submitted_at)}${v.submitted_by ? ` oleh ${v.submitted_by.full_name}` : ""}.`}
-                </span>
-              </p>
+              <div>
+                <p>
+                  <span className="font-medium">Versi {v.version_no}</span>{" "}
+                  <StatusBadge tone={RAB_STATUS[v.status].tone}>{RAB_STATUS[v.status].label}</StatusBadge>
+                  <span className="block text-xs text-muted sm:inline sm:pl-2">
+                    {lockedReason(v)}
+                    {v.submitted_at && ` Diajukan ${formatTanggalWaktu(v.submitted_at)}${v.submitted_by ? ` oleh ${v.submitted_by.full_name}` : ""}.`}
+                  </span>
+                </p>
+                {next && (
+                  <p className="mt-1">
+                    <span className="font-medium">Langkah berikutnya:</span> {next.text}
+                  </p>
+                )}
+              </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              {v.allowed_actions.map((a) => (
+              {/* The next step is this screen's single primary button; other actions stay quieter. */}
+              {next?.action && (
                 <Button
-                  key={a}
                   size="sm"
-                  variant={a === "approve" || a === "submit" ? "primary" : RAB_ACTION[a].danger ? "danger" : "secondary"}
-                  onClick={() => setAction(a)}
+                  loading={next.action === "quotation" && createQuotation.isPending}
+                  onClick={() => (next.action === "quotation" ? createQuotation.mutate(v.id) : setAction(next.action ?? null))}
                 >
-                  {RAB_ACTION[a].label}
+                  {next.actionLabel}
                 </Button>
-              ))}
+              )}
+              {v.allowed_actions
+                .filter((a) => a !== next?.action)
+                .map((a) => (
+                  <Button key={a} size="sm" variant={RAB_ACTION[a].danger ? "danger" : "secondary"} onClick={() => setAction(a)}>
+                    {RAB_ACTION[a].label}
+                  </Button>
+                ))}
               {v.can_create_version && (
                 <Button size="sm" variant="secondary" loading={newVersion.isPending} onClick={() => newVersion.mutate()}>
                   <Plus aria-hidden className="size-4" />
@@ -224,6 +265,7 @@ export function RabWorkspace() {
             <div className="min-w-0 xl:col-span-2">
               <ItemsTable
                 version={v}
+                onSaveCell={saveCell}
                 onAdd={() => setItemDialog({ open: true, item: null })}
                 onEdit={(item) => setItemDialog({ open: true, item })}
                 onDelete={setDeleting}
@@ -339,7 +381,7 @@ function lockedReason(version: RabVersion): string {
 
 function BackLink() {
   return (
-    <Link href="/rab" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
+    <Link href="/rab" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke daftar RAB
     </Link>

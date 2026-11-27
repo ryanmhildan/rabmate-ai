@@ -108,7 +108,7 @@ export function DocumentsPage() {
               {items.map((d) => (
                 <tr key={d.id} className="hover:bg-surface-muted/50">
                   <Td>
-                    <Link href={`/dokumen/${d.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary hover:underline">
+                    <Link href={`/dokumen/${d.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                       {d.number}
                     </Link>
                     <div className="text-xs text-muted">{DOCUMENT_TYPE[d.doc_type]}</div>

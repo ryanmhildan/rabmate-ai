@@ -235,7 +235,7 @@ def test_rab_draft_is_reviewed_then_applied_through_rab_rules(
     ]
     assert created[1].price_source_type.value == "catalog"  # type: ignore[union-attr]
     assert "belum terverifikasi" in (created[1].price_source or "")
-    assert all("bantuan AI lokal" in (i.notes or "") for i in created)
+    assert all("bantuan AI (" in (i.notes or "") for i in created)
 
     # A retried apply does not add the items twice; a used result cannot be discarded.
     ok(estimator.post(f"/api/v1/ai-runs/{run['id']}/apply", json=body))
@@ -313,7 +313,7 @@ def test_extraction_keeps_only_written_numbers_and_marks_document_prices(
         kabel_item.price_source_type is not None and kabel_item.price_source_type.value == "import"
     )
     assert kabel_item.price_source == (
-        "Teks dokumen 'penawaran-sumber-jaya.pdf', baris 2, diekstrak AI lokal, belum diverifikasi"
+        "Teks dokumen 'penawaran-sumber-jaya.pdf', baris 2, diekstrak AI, belum diverifikasi"
     )
     assert panel_item.unit_price is None
 
@@ -486,6 +486,7 @@ def test_status_and_health_report_the_agent(
 ) -> None:
     status = ok(estimator.get("/api/v1/ai/status"))
     assert (status["enabled"], status["state"], status["model"]) == (True, "ready", "fake-model")
+    assert (status["provider"], status["provider_host"]) == ("hermes", None)
     assert ok(estimator.get("/api/v1/health"))["ai"] == "ok"
 
     agent.state = AgentState.UNSAFE
@@ -534,3 +535,21 @@ def test_disabled_ai_is_reported_and_refused(
         assert refused.status_code == 503
         assert refused.json()["error"]["code"] == "ai_disabled"
     assert db_session.execute(select(func.count()).select_from(AiRun)).scalar_one() == 0
+
+
+def test_status_names_the_api_host_that_receives_prompts(
+    tenant: Tenant, settings: Settings, db_session: Session
+) -> None:
+    api_settings = settings.model_copy(
+        update={"ai_provider": "api", "ai_api_base_url": "https://api.groq.com/openai/v1"}
+    )
+    application = create_app(api_settings)
+
+    def shared_session() -> Iterator[Session]:
+        yield db_session
+
+    application.dependency_overrides[get_db] = shared_session
+    with TestClient(application) as browser:
+        assert login(browser, tenant.owner.email).status_code == 200
+        status = ok(browser.get("/api/v1/ai/status"))
+        assert (status["provider"], status["provider_host"]) == ("api", "api.groq.com")

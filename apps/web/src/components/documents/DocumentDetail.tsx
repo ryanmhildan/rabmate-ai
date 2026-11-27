@@ -102,7 +102,7 @@ export function DocumentDetail() {
                 {d.doc_type !== "bast" && <Info label="Nilai">{formatMoney(d.total_amount, d.currency)}</Info>}
                 {source && (
                   <Info label="Sumber">
-                    <Link href={source.href} className="text-primary hover:underline">
+                    <Link href={source.href} className="text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                       {source.label}
                     </Link>
                   </Info>
@@ -196,7 +196,7 @@ function RabSnapshotCard({ s }: { s: RabSnapshot }) {
         </Info>
         <Info label="Klien">{s.client?.name ?? "-"}</Info>
         <Info label="RAB">
-          <Link href={`/rab/${s.rab.id}?v=${s.rab.version_no}`} className="text-primary hover:underline">
+          <Link href={`/rab/${s.rab.id}?v=${s.rab.version_no}`} className="text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
             {s.rab.number} versi {s.rab.version_no}
           </Link>{" "}
           ({s.rab.status_label} saat terbit)
@@ -228,7 +228,7 @@ function RabSnapshotCard({ s }: { s: RabSnapshot }) {
 
 function BackLink() {
   return (
-    <Link href="/dokumen" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
+    <Link href="/dokumen" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke daftar dokumen
     </Link>

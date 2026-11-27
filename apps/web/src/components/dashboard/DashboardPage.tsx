@@ -59,7 +59,7 @@ export function DashboardPage() {
             {data && data.projects_total === 0 ? (
               <p className="text-sm text-muted">
                 Belum ada proyek.{" "}
-                <Link href="/proyek" className="font-medium text-primary underline-offset-2 hover:underline">
+                <Link href="/proyek" className="font-medium text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                   Buat proyek pertama
                 </Link>
                 .

@@ -73,7 +73,7 @@ export function SystemStatus() {
                 {COMPONENT_LABEL[data.database].text}
               </StatusBadge>
             </Row>
-            <Row icon={Bot} label="AI lokal (Hermes)">
+            <Row icon={Bot} label="Asisten AI">
               <StatusBadge tone={COMPONENT_LABEL[data.ai].tone}>
                 {data.ai === "error" ? "Tidak tersedia" : COMPONENT_LABEL[data.ai].text}
               </StatusBadge>

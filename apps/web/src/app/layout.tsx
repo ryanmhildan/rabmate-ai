@@ -8,7 +8,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "RABmate AI", template: "%s · RABmate AI" },
-  description: "Estimasi biaya proyek, katalog harga, dan dokumen bisnis dengan bantuan AI lokal.",
+  description: "Estimasi biaya proyek, katalog harga, dan dokumen bisnis dengan bantuan AI.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

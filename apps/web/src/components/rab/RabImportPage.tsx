@@ -275,7 +275,7 @@ export function RabImportPreview({
         </label>
       )}
 
-      <Table label="Pratinjau impor item">
+      <Table label="Pratinjau impor item" stack={false}>
         <thead>
           <tr>
             <Th>Baris</Th>
@@ -353,7 +353,7 @@ function BackLink({ id, versionNo }: { id: string; versionNo?: number }) {
   return (
     <Link
       href={versionNo ? `/rab/${id}?v=${versionNo}` : `/rab/${id}`}
-      className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
+      className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0"
     >
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke RAB

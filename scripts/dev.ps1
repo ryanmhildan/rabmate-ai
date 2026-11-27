@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Starts the local stack: PostgreSQL (Docker), FastAPI (port 8000), Next.js (port 3000).
+  Starts the local stack: PostgreSQL (Docker), FastAPI (port 8000), Next.js (port 3700).
 
 .DESCRIPTION
   API and web run in their own PowerShell windows so their logs stay readable.
@@ -38,7 +38,7 @@ Start-Process powershell -WorkingDirectory $Api -ArgumentList @(
   "& '$VenvPython' -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000"
 )
 
-Write-Host "==> Web  http://localhost:3000" -ForegroundColor Cyan
+Write-Host "==> Web  http://localhost:3700" -ForegroundColor Cyan
 Start-Process powershell -WorkingDirectory $Web -ArgumentList @(
   "-NoExit", "-Command", "`$env:NEXT_TELEMETRY_DISABLED='1'; npm run dev"
 )

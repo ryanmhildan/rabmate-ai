@@ -53,7 +53,7 @@ export function ProjectRabSection({ project }: { project: Project }) {
         {list.data?.items.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
             <div className="min-w-0">
-              <Link href={`/rab/${r.id}`} className="font-medium text-primary hover:underline">
+              <Link href={`/rab/${r.id}`} className="font-medium text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                 {r.title}
               </Link>
               <div className="font-mono text-xs text-muted">

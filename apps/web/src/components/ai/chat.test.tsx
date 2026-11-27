@@ -13,6 +13,8 @@ function json(status: number, body: unknown) {
 
 const ready: AiStatus = {
   enabled: true,
+  provider: "hermes",
+  provider_host: null,
   state: "ready",
   message: "Siap.",
   model: "rabmate",

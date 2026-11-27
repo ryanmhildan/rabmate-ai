@@ -72,7 +72,7 @@ export function SpkDetail() {
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs">{spk.number ?? "SPK (belum bernomor)"}</span>
             <StatusBadge tone={DOC_STATUS[spk.status].tone}>{DOC_STATUS[spk.status].label}</StatusBadge>
-            <Link href={`/penawaran/${spk.quotation.id}`} className="text-primary hover:underline">
+            <Link href={`/penawaran/${spk.quotation.id}`} className="text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
               Penawaran {spk.quotation.number}
             </Link>
           </span>
@@ -454,7 +454,7 @@ function SpkBastList({ spkId }: { spkId: string }) {
           {list.data.items.map((b) => (
             <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>
-                <Link href={`/spk-bast/bast/${b.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary hover:underline">
+                <Link href={`/spk-bast/bast/${b.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                   {b.number ?? "Draft"}
                 </Link>{" "}
                 {b.title}
@@ -495,7 +495,7 @@ function TermsSummary({ spk }: { spk: Spk }) {
               <td className="py-1.5 pr-2 whitespace-nowrap">{t.due_date ? formatTanggal(t.due_date) : "-"}</td>
               <td className="py-1.5 text-xs">
                 {t.invoice ? (
-                  <Link href={`/invoice/${t.invoice.id}`} className="text-primary hover:underline">
+                  <Link href={`/invoice/${t.invoice.id}`} className="text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                     {t.invoice.number ?? "Draft"}
                     {t.invoice.payment_state && ` · ${PAYMENT_STATE[t.invoice.payment_state].label}`}
                   </Link>
@@ -608,7 +608,7 @@ function Party({ role, party, name, title }: { role: string; party: string | nul
 
 function BackLink() {
   return (
-    <Link href="/spk-bast" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
+    <Link href="/spk-bast" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke daftar SPK & BAST
     </Link>

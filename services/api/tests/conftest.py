@@ -49,6 +49,8 @@ def _test_settings() -> Settings:
             # Tests never depend on a developer's local AI setup in .env; AI tests opt in.
             "ai_enabled": False,
             "hermes_api_key": SecretStr(""),
+            "ai_provider": "hermes",
+            "ai_api_key": SecretStr(""),
         }
     )
 

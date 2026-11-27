@@ -76,7 +76,7 @@ function RabQueue() {
                 <Td>
                   <Link
                     href={`/rab/${entry.rab_id}?v=${entry.version_no}`}
-                    className="font-medium text-primary hover:underline"
+                    className="font-medium text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary"
                   >
                     {entry.title}
                   </Link>
@@ -207,7 +207,7 @@ function DocumentQueue() {
             {rows.map((row) => (
               <tr key={row.key} className="hover:bg-surface-muted/50">
                 <Td>
-                  <Link href={row.href} className="font-medium text-primary hover:underline">
+                  <Link href={row.href} className="font-medium text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                     {row.title}
                   </Link>
                   <div className="font-mono text-xs text-muted">{row.number ?? "Belum bernomor"}</div>

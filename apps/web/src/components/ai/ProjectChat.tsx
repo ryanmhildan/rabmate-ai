@@ -13,6 +13,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { api, errorMessage } from "@/lib/api";
 import { formatTanggalWaktu } from "@/lib/format";
 import { AI_STATE } from "@/lib/labels";
+import { aiProcessingNote } from "@/lib/ai";
 import type { AiStatus, ChatMessage, ChatSource, Conversation, ConversationListItem } from "@/lib/types";
 import { aiKeys } from "./AiAssistantCard";
 
@@ -128,7 +129,7 @@ export function ProjectChat({ projectId }: { projectId: string }) {
         ) : status.isError ? (
           <span className="text-danger">{errorMessage(status.error)}</span>
         ) : (
-          <span className="text-muted">Memeriksa AI lokal…</span>
+          <span className="text-muted">Memeriksa asisten AI…</span>
         )}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <Select
@@ -162,8 +163,9 @@ export function ProjectChat({ projectId }: { projectId: string }) {
       </div>
       {status.data && !ready && <p className="text-xs text-muted">{status.data.message}</p>}
       <p className="text-xs text-muted">
-        Jawaban disusun model lokal hanya dari data proyek, RAB, dokumen, dan katalog yang boleh Anda lihat, lengkap dengan
-        sumbernya. Asisten tidak dapat mengubah data. Percakapan hanya terlihat oleh Anda.
+        Jawaban disusun hanya dari data proyek, RAB, dokumen, dan katalog yang boleh Anda lihat, lengkap dengan sumbernya.
+        {status.data && ` ${aiProcessingNote(status.data)}`} Asisten tidak dapat mengubah data. Percakapan di RABmate hanya
+        terlihat oleh Anda.
       </p>
 
       {selected && conversation.isPending && <p className="text-sm text-muted">Memuat percakapan…</p>}
@@ -288,7 +290,7 @@ function SourceView({ source }: { source: ChatSource }) {
       <summary className="cursor-pointer">
         <span className="mr-1 rounded bg-primary/10 px-1 font-medium text-primary">{source.id}</span>
         {href ? (
-          <Link href={href} className="text-primary hover:underline">
+          <Link href={href} className="text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
             {source.label}
           </Link>
         ) : (

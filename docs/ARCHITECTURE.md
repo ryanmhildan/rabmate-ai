@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-    U[Browser pengguna] -->|HTTPS, cookie sesi| W[Next.js<br/>apps/web :3000]
+    U[Browser pengguna] -->|HTTPS, cookie sesi| W[Next.js<br/>apps/web :3700]
     W -->|rewrite /api/* → same-origin| A[FastAPI<br/>services/api :8000]
     A --> S[Application services<br/>modul bisnis]
     S --> DB[(PostgreSQL :5432)]
@@ -178,7 +178,7 @@ sequenceDiagram
 |---|---|---|
 | PostgreSQL 17 | Docker Compose (`db`) | 5432 |
 | FastAPI | `uvicorn` dari venv lokal (atau Compose profil `app` nanti) | 8000 |
-| Next.js | `npm run dev` | 3000 |
+| Next.js | `npm run dev` | 3700 |
 | Hermes Agent | Proses terpisah di host, `HERMES_HOME` khusus RABmate (opsional) | 8642 |
 | Ollama | Proses host (opsional) | 11434 |
 

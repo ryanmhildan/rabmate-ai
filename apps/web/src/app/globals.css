@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
-/* Design tokens from DESIGN.md ("Tinta & Stabilo"). Components use the Tailwind color names below
+/* Design tokens from DESIGN.md ("Grafit & Stabilo"). Components use the Tailwind color names below
    (bg-surface, text-muted, …). Every text pairing was checked for WCAG AA. */
 :root {
   color-scheme: light;
-  --background: #f7f5f0;
+  --background: #f5f5f3;
   --surface: #ffffff;
-  --surface-muted: #efebe3;
-  --border: #e2ddd3;
-  --border-control: #7d8594;
-  --foreground: #14202e;
-  --muted: #566070;
-  --primary: #1f4e79;
-  --primary-hover: #173d60;
+  --surface-muted: #ecece8;
+  --border: #e0e0dc;
+  --border-control: #80868e;
+  --foreground: #1e252c;
+  --muted: #5a636d;
+  --primary: #2f3a45;
+  --primary-hover: #222b34;
   --primary-foreground: #ffffff;
-  --primary-soft: #e4ecf4;
+  --primary-soft: #e6e9ed;
   --highlight: #f5c02e;
-  --highlight-foreground: #14202e;
+  --highlight-foreground: #1e252c;
   --success: #166534;
   --success-soft: #e7f3ea;
   --warning: #9a3412;
@@ -24,79 +24,79 @@
   --danger: #b42318;
   --danger-foreground: #ffffff;
   --danger-soft: #fbeae8;
-  /* Sidebar: the ink "cover" of the workbook; the active page is a paper tab on it. */
-  --sidebar: #15283b;
-  --sidebar-foreground: #f1f4f7;
-  --sidebar-muted: #b9c6d4;
-  --sidebar-hover: #1e3650;
-  --sidebar-active: #f7f5f0;
-  --sidebar-active-foreground: #1f4e79;
-  --sidebar-border: #22384d;
+  /* Sidebar: the graphite "cover" of the workbook; the active page is a paper tab on it. */
+  --sidebar: #1e252c;
+  --sidebar-foreground: #eef0f2;
+  --sidebar-muted: #aeb6bf;
+  --sidebar-hover: #29313a;
+  --sidebar-active: #f5f5f3;
+  --sidebar-active-foreground: #2f3a45;
+  --sidebar-border: #2c353e;
 }
 
 /* Dark: the user's explicit choice (data-theme), or the system setting when they chose none. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --background: #0f1720;
-    --surface: #17212d;
-    --surface-muted: #1c2937;
-    --border: #2a3846;
-    --border-control: #6e7d90;
-    --foreground: #e8edf2;
-    --muted: #9aa7b5;
-    --primary: #8db8e3;
-    --primary-hover: #a6c8ea;
-    --primary-foreground: #0f1720;
-    --primary-soft: #1c2b3b;
+    --background: #14191e;
+    --surface: #1b2229;
+    --surface-muted: #222a32;
+    --border: #2c353e;
+    --border-control: #6e7a86;
+    --foreground: #e9edf1;
+    --muted: #9aa5b1;
+    --primary: #c3cdd8;
+    --primary-hover: #d6dee6;
+    --primary-foreground: #14191e;
+    --primary-soft: #232c35;
     --highlight: #f5c02e;
-    --highlight-foreground: #0f1720;
+    --highlight-foreground: #14191e;
     --success: #6edc98;
     --success-soft: #13261c;
     --warning: #fdba74;
     --warning-soft: #2b1d12;
     --danger: #fca5a5;
-    --danger-foreground: #0f1720;
+    --danger-foreground: #14191e;
     --danger-soft: #2e1616;
-    --sidebar: #0b121a;
-    --sidebar-foreground: #e8edf2;
-    --sidebar-muted: #9aa7b5;
-    --sidebar-hover: #141e29;
-    --sidebar-active: #8db8e3;
-    --sidebar-active-foreground: #0f1720;
-    --sidebar-border: #1c2937;
+    --sidebar: #0d1115;
+    --sidebar-foreground: #eef0f2;
+    --sidebar-muted: #aeb6bf;
+    --sidebar-hover: #171d23;
+    --sidebar-active: #c3cdd8;
+    --sidebar-active-foreground: #14191e;
+    --sidebar-border: #1b2229;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #0f1720;
-  --surface: #17212d;
-  --surface-muted: #1c2937;
-  --border: #2a3846;
-  --border-control: #6e7d90;
-  --foreground: #e8edf2;
-  --muted: #9aa7b5;
-  --primary: #8db8e3;
-  --primary-hover: #a6c8ea;
-  --primary-foreground: #0f1720;
-  --primary-soft: #1c2b3b;
+  --background: #14191e;
+  --surface: #1b2229;
+  --surface-muted: #222a32;
+  --border: #2c353e;
+  --border-control: #6e7a86;
+  --foreground: #e9edf1;
+  --muted: #9aa5b1;
+  --primary: #c3cdd8;
+  --primary-hover: #d6dee6;
+  --primary-foreground: #14191e;
+  --primary-soft: #232c35;
   --highlight: #f5c02e;
-  --highlight-foreground: #0f1720;
+  --highlight-foreground: #14191e;
   --success: #6edc98;
   --success-soft: #13261c;
   --warning: #fdba74;
   --warning-soft: #2b1d12;
   --danger: #fca5a5;
-  --danger-foreground: #0f1720;
+  --danger-foreground: #14191e;
   --danger-soft: #2e1616;
-  --sidebar: #0b121a;
-  --sidebar-foreground: #e8edf2;
-  --sidebar-muted: #9aa7b5;
-  --sidebar-hover: #141e29;
-  --sidebar-active: #8db8e3;
-  --sidebar-active-foreground: #0f1720;
-  --sidebar-border: #1c2937;
+  --sidebar: #0d1115;
+  --sidebar-foreground: #eef0f2;
+  --sidebar-muted: #aeb6bf;
+  --sidebar-hover: #171d23;
+  --sidebar-active: #c3cdd8;
+  --sidebar-active-foreground: #14191e;
+  --sidebar-border: #1b2229;
 }
 
 @theme inline {
@@ -164,6 +164,79 @@
   ::selection {
     background: color-mix(in srgb, var(--highlight) 65%, transparent);
     color: var(--highlight-foreground);
+  }
+}
+
+/* Phones: a stacking table (components/ui/Table.tsx) turns each row into a card. The first cell is
+   the row's title across the full width; the others sit two per line, each captioned by its
+   column header. Cells without a caption (actions, messages) span the card. Unlayered on purpose,
+   so it wins over the cells' desktop utility classes. */
+@media (width < 40rem) {
+  table[data-stack] {
+    min-width: 0;
+  }
+  table[data-stack] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table[data-stack] tbody {
+    display: block;
+  }
+  table[data-stack] tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  table[data-stack] td {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    max-width: none;
+    min-width: 0;
+  }
+  /* The row title: a cell marked data-title, else the first cell. */
+  table[data-stack] td[data-title],
+  table[data-stack] tr:not(:has(td[data-title])) td:first-child,
+  table[data-stack] td:not([data-label]) {
+    grid-column: 1 / -1;
+  }
+  /* Links inside a card (row title, document number) get the 44px touch height. */
+  table[data-stack] td a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  table[data-stack] td[data-mobile="hide"] {
+    display: none;
+  }
+  table[data-stack] td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  /* The row title needs no caption; its header ("Nama", "Item") is obvious from the content. */
+  table[data-stack] td[data-title]::before,
+  table[data-stack] tr:not(:has(td[data-title])) td:first-child::before {
+    display: none;
+  }
+}
+
+/* Phones: a text link that stands on its own (a related document, the project of a RAB) gets the
+   44px touch height. Links inside a sentence keep the line's height (WCAG 2.5.8 inline case). */
+@media (width < 40rem) {
+  main a.decoration-border-control:not(p a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
 }
 

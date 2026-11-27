@@ -234,7 +234,7 @@ def test_allowed_origin_is_accepted(tenant: Tenant) -> None:
     response = tenant.browser.post(
         "/api/v1/clients",
         json={"name": "Dari web app"},
-        headers={"Origin": "http://localhost:3000"},
+        headers={"Origin": "http://localhost:3700"},
     )
     assert response.status_code == 201
 

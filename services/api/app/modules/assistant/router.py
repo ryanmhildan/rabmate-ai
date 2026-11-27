@@ -7,6 +7,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from app.ai.adapter import AgentAdapter
+from app.ai.openai_api import provider_host
 from app.ai.runtime import SessionFactory, agent_health, get_agent_adapter, get_session_factory
 from app.api.deps import RequestContext, require
 from app.core.config import Settings, get_settings
@@ -77,7 +78,7 @@ def _out(ctx: RequestContext, run: AiRun) -> RunOut:
     )
 
 
-@router.get("/ai/status", response_model=AiStatusOut, summary="Status asisten AI lokal")
+@router.get("/ai/status", response_model=AiStatusOut, summary="Status asisten AI")
 def ai_status(
     fresh: bool = False,
     ctx: RequestContext = Depends(require(P.ORG_READ)),
@@ -89,6 +90,10 @@ def ai_status(
     ocr_status = ocr.status()
     return AiStatusOut(
         enabled=settings.ai_enabled,
+        provider=settings.ai_provider,
+        provider_host=provider_host(settings.ai_api_base_url)
+        if settings.ai_provider == "api"
+        else None,
         state=health.state,
         message=health.message,
         model=health.model,

@@ -13,12 +13,18 @@ import {
   Tags,
 } from "lucide-react";
 
+export type NavGroup = "Kerja" | "Penjualan" | "Lapangan" | "Referensi";
+
 export type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
   description: string;
+  /** Work stage the menu belongs to (DESIGN.md); Dashboard and Pengaturan stand alone. */
+  group?: NavGroup;
 };
+
+export const NAV_GROUPS: readonly NavGroup[] = ["Kerja", "Penjualan", "Lapangan", "Referensi"];
 
 export const NAV_ITEMS: readonly NavItem[] = [
   {
@@ -32,54 +38,63 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Proyek",
     icon: FolderKanban,
     description: "Kelola proyek lintas jenis industri.",
+    group: "Kerja",
   },
   {
     href: "/rab",
     label: "RAB",
     icon: Calculator,
     description: "Rencana anggaran biaya, versi, dan approval.",
-  },
-  {
-    href: "/katalog-harga",
-    label: "Katalog Harga",
-    icon: Tags,
-    description: "Harga barang/jasa beserta sumber dan status verifikasi.",
-  },
-  {
-    href: "/klien",
-    label: "Klien",
-    icon: Building2,
-    description: "Data klien dan kontak.",
-  },
-  {
-    href: "/dokumen",
-    label: "Dokumen",
-    icon: FileText,
-    description: "Dokumen terbit, snapshot, dan ekspor PDF/XLSX.",
-  },
-  {
-    href: "/penawaran",
-    label: "Penawaran",
-    icon: FileSignature,
-    description: "Surat penawaran dari RAB yang disetujui.",
-  },
-  {
-    href: "/invoice",
-    label: "Invoice & Pembayaran",
-    icon: Receipt,
-    description: "Invoice, termin, dan pencatatan pembayaran.",
-  },
-  {
-    href: "/spk-bast",
-    label: "SPK & BAST",
-    icon: Handshake,
-    description: "Surat perintah kerja dan berita acara serah terima.",
+    group: "Kerja",
   },
   {
     href: "/approval",
     label: "Approval",
     icon: ClipboardCheck,
     description: "Antrian persetujuan RAB dan dokumen.",
+    group: "Kerja",
+  },
+  {
+    href: "/penawaran",
+    label: "Penawaran",
+    icon: FileSignature,
+    description: "Surat penawaran dari RAB yang disetujui.",
+    group: "Penjualan",
+  },
+  {
+    href: "/invoice",
+    label: "Invoice & Pembayaran",
+    icon: Receipt,
+    description: "Invoice, termin, dan pencatatan pembayaran.",
+    group: "Penjualan",
+  },
+  {
+    href: "/spk-bast",
+    label: "SPK & BAST",
+    icon: Handshake,
+    description: "Surat perintah kerja dan berita acara serah terima.",
+    group: "Lapangan",
+  },
+  {
+    href: "/katalog-harga",
+    label: "Katalog Harga",
+    icon: Tags,
+    description: "Harga barang/jasa beserta sumber dan status verifikasi.",
+    group: "Referensi",
+  },
+  {
+    href: "/klien",
+    label: "Klien",
+    icon: Building2,
+    description: "Data klien dan kontak.",
+    group: "Referensi",
+  },
+  {
+    href: "/dokumen",
+    label: "Dokumen",
+    icon: FileText,
+    description: "Dokumen terbit, snapshot, dan ekspor PDF/XLSX.",
+    group: "Referensi",
   },
   {
     href: "/pengaturan",

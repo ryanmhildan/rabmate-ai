@@ -27,6 +27,13 @@ const ITEM_TYPES = [
 ] as const;
 const SOURCE_TYPES = ["", "manual", "catalog", "history", "vendor_quote", "import", "external"] as const;
 
+/** Shared with the inline cells of the items table, so both refuse the same input. */
+export const quantityField = decimalString({ integerDigits: 14, fractionDigits: 4, positive: true, label: "Kuantitas" }).refine(
+  (v) => v !== "",
+  "Kuantitas wajib diisi.",
+);
+export const unitPriceField = decimalString({ integerDigits: 16, fractionDigits: 4, label: "Harga satuan" });
+
 const schema = z
   .object({
     name: z.string().trim().min(1, "Nama item wajib diisi.").max(300),
@@ -34,12 +41,9 @@ const schema = z
     category: optionalText(100),
     item_type: z.enum(ITEM_TYPES),
     specification: optionalText(10_000),
-    quantity: decimalString({ integerDigits: 14, fractionDigits: 4, positive: true, label: "Kuantitas" }).refine(
-      (v) => v !== "",
-      "Kuantitas wajib diisi.",
-    ),
+    quantity: quantityField,
     unit: z.string().trim().min(1, "Satuan wajib diisi.").max(32),
-    unit_price: decimalString({ integerDigits: 16, fractionDigits: 4, label: "Harga satuan" }),
+    unit_price: unitPriceField,
     price_source_type: z.enum(SOURCE_TYPES),
     price_source: optionalText(500),
     notes: optionalText(10_000),
@@ -59,7 +63,7 @@ const schema = z
 export type ItemFormValues = z.infer<typeof schema>;
 const FIELDS = Object.keys(schema.shape);
 
-function toValues(item: RabItem | null): ItemFormValues {
+export function toValues(item: RabItem | null): ItemFormValues {
   return {
     name: item?.name ?? "",
     code: item?.code ?? "",

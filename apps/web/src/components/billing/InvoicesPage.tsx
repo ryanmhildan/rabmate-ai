@@ -154,7 +154,7 @@ function InvoiceList() {
               {items.map((x) => (
                 <tr key={x.id} className="hover:bg-surface-muted/50">
                   <Td>
-                    <Link href={`/invoice/${x.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary hover:underline">
+                    <Link href={`/invoice/${x.id}`} className="font-mono text-xs font-medium whitespace-nowrap text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                       {x.number ?? "(belum bernomor)"}
                     </Link>
                     <div className="text-xs text-muted">{x.kind === "term" ? "Termin" : "Manual"}</div>
@@ -322,7 +322,7 @@ function PaymentList() {
               <Td className="text-xs">
                 {p.allocations.map((a) => (
                   <div key={a.invoice_id}>
-                    <Link href={`/invoice/${a.invoice_id}`} className="text-primary hover:underline">
+                    <Link href={`/invoice/${a.invoice_id}`} className="text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                       {a.invoice_number ?? "Invoice"}
                     </Link>{" "}
                     {formatMoney(a.amount, p.currency)}

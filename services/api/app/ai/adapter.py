@@ -1,9 +1,9 @@
-"""The narrow seam between RABmate and an agent runtime (ADR-002, ADR-040).
+"""The narrow seam between RABmate and an agent runtime (ADR-002, ADR-040, ADR-050).
 
 Business code only sees `AgentAdapter`: it sends instructions + messages and receives text.
-Which runtime sits behind it (Hermes Agent's API server today) can change without touching the
-workflows. Errors carry a stable code and a message that is safe to show to users — never prompt
-or document content.
+Which runtime sits behind it (local Hermes Agent or an OpenAI-compatible API) can change without
+touching the workflows. Errors carry a stable code and a message that is safe to show to users,
+never prompt or document content.
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ class AgentError(Exception):
 
 class AgentDisabledError(AgentError):
     code = "ai_disabled"
-    message = "Asisten AI lokal belum diaktifkan. Fitur lain tetap dapat digunakan."
+    message = "Asisten AI belum diaktifkan. Fitur lain tetap dapat digunakan."
 
 
 class AgentUnavailableError(AgentError):
@@ -74,12 +74,12 @@ class AgentUnsafeConfigError(AgentError):
 
 class AgentTimeoutError(AgentError):
     code = "ai_timeout"
-    message = "AI lokal tidak menjawab dalam batas waktu."
+    message = "AI tidak menjawab dalam batas waktu."
 
 
 class AgentResponseError(AgentError):
     code = "ai_bad_response"
-    message = "Jawaban AI lokal tidak dapat dipakai."
+    message = "Jawaban AI tidak dapat dipakai."
 
 
 class AgentAdapter(Protocol):

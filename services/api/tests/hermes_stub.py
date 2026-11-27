@@ -1,6 +1,6 @@
 """A stand-in for Hermes Agent's API server — FOR TESTING ONLY, not an AI.
 
-It speaks the few endpoints RABmate's adapter uses (`/health`, `/v1/toolsets`,
+It speaks the few endpoints RABmate's adapters use (`/health`, `/v1/toolsets`, `/v1/models`,
 `/v1/chat/completions`) and answers deterministically, so the real HTTP adapter, background jobs
 and the review UI can be exercised end to end on a machine without Hermes or a model:
 
@@ -98,6 +98,11 @@ class Handler(BaseHTTPRequestHandler):
                 {"name": "terminal", "enabled": self.unsafe, "configured": True, "tools": []}
             ]
             self._send(200, {"toolsets": toolsets})
+        elif self.path == "/v1/models":  # lets the stub stand in for AI_PROVIDER=api too
+            if not self._authorized():
+                self._send(401, {"error": "unauthorized"})
+                return
+            self._send(200, {"object": "list", "data": [{"id": "rabmate", "object": "model"}]})
         else:
             self._send(404, {"error": "not found"})
 
@@ -106,9 +111,10 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404 if self._authorized() else 401, {"error": "no"})
             return
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))))
-        system = body["messages"][0]["content"]
+        # Workflows put their rules first and the data after "Data (JSON):\n" in the user message.
         user = body["messages"][1]["content"]
-        answer = _extract(user) if "ekstraksi" in system else _draft(user)
+        data = user.split("Data (JSON):\n", 1)[-1]
+        answer = _draft(data) if '"deskripsi"' in data else _extract(user)
         self._send(
             200,
             {

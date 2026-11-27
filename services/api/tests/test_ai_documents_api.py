@@ -281,7 +281,7 @@ def test_document_extraction_cites_pages_and_applies_with_the_document_as_source
         .order_by(RabItem.position)
     ).scalars()
     assert kabel_item.price_source == (
-        "Dokumen 'penawaran.pdf', Halaman 1, baris 3, diekstrak AI lokal, belum diverifikasi"
+        "Dokumen 'penawaran.pdf', Halaman 1, baris 3, diekstrak AI, belum diverifikasi"
     )
     assert konektor_item.unit_price is None
     assert "Sumber: Dokumen 'penawaran.pdf', Halaman 1, baris 4." in (konektor_item.notes or "")

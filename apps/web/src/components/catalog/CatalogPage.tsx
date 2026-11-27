@@ -228,7 +228,7 @@ function CatalogItemsPanel() {
                 return (
                   <tr key={item.id} className="hover:bg-surface-muted/50">
                     <Td>
-                      <Link href={`/katalog-harga/${item.id}`} className="font-medium text-primary hover:underline">
+                      <Link href={`/katalog-harga/${item.id}`} className="font-medium text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                         {item.name}
                       </Link>
                       <div className="text-xs text-muted">

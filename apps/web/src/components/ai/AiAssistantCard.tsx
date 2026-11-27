@@ -13,6 +13,7 @@ import { api, errorMessage } from "@/lib/api";
 import { useCan } from "@/lib/auth";
 import { formatTanggalWaktu } from "@/lib/format";
 import { AI_RUN_KIND, AI_RUN_STATUS, AI_STATE } from "@/lib/labels";
+import { aiProcessingNote } from "@/lib/ai";
 import type { AiRun, AiRunKind, AiRunListItem, AiStatus, NumberFormat, RabVersion, SourceDocument } from "@/lib/types";
 import { AiReviewDialog } from "./AiReviewDialog";
 import { SourceDocumentPicker } from "./SourceDocumentPicker";
@@ -93,7 +94,7 @@ export function AiAssistantCard({
             : { text, source_label: sourceLabel.trim() || null, number_format: numberFormat }),
       }),
     onSuccess: () => {
-      toast.success("Permintaan dikirim ke AI lokal. Hasil muncul di bawah setelah selesai.");
+      toast.success("Permintaan dikirim ke asisten AI. Hasil muncul di bawah setelah selesai.");
       void queryClient.invalidateQueries({ queryKey: aiKeys.runs(rabId, version.version_no) });
     },
     onError: (error) => setFormError(errorMessage(error)),
@@ -108,11 +109,11 @@ export function AiAssistantCard({
   };
 
   return (
-    <Card title="Asisten AI lokal">
+    <Card title="Asisten AI">
       <div className="flex items-center gap-2 text-sm">
         <Bot aria-hidden className="size-4 text-muted" />
         {status.isPending ? (
-          <span className="text-muted">Memeriksa AI lokal…</span>
+          <span className="text-muted">Memeriksa asisten AI…</span>
         ) : status.isError ? (
           <span className="text-danger">{errorMessage(status.error)}</span>
         ) : (
@@ -121,7 +122,7 @@ export function AiAssistantCard({
       </div>
       {status.data && !ready && <p className="text-xs text-muted">{status.data.message}</p>}
       <p className="text-xs text-muted">
-        Diproses model lokal lewat Hermes di komputer ini, tidak dikirim ke layanan cloud. Hasilnya draft untuk diperiksa;
+        {status.data && `${aiProcessingNote(status.data)} `}Hasilnya draft untuk diperiksa;
         tidak ada yang masuk ke RAB tanpa konfirmasi Anda, dan AI tidak pernah menentukan harga.
       </p>
 

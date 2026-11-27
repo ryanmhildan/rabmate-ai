@@ -16,6 +16,8 @@ function json(status: number, body: unknown) {
 const version = { version_no: 1, editable: true, currency: "IDR" } as RabVersion;
 const ready: AiStatus = {
   enabled: true,
+  provider: "hermes",
+  provider_host: null,
   state: "ready",
   message: "Siap.",
   model: "rabmate",
@@ -149,7 +151,7 @@ describe("AiAssistantCard", () => {
       vi.fn((url: string) =>
         Promise.resolve(
           url.endsWith("/ai/status")
-            ? json(200, { ...ready, enabled: false, state: "disabled", message: "Asisten AI lokal belum diaktifkan (AI_ENABLED=false)." })
+            ? json(200, { ...ready, enabled: false, state: "disabled", message: "Asisten AI belum diaktifkan (AI_ENABLED=false)." })
             : json(200, []),
         ),
       ),
@@ -158,6 +160,20 @@ describe("AiAssistantCard", () => {
     expect(await screen.findByText("Belum diaktifkan")).toBeInTheDocument();
     expect(screen.getByText(/AI_ENABLED=false/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /minta draft/i })).toBeNull();
+  });
+
+  it("tells the user when requests go to an external API", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url.endsWith("/ai/status") ? json(200, { ...ready, provider: "api", provider_host: "api.groq.com" }) : json(200, []),
+        ),
+      ),
+    );
+    renderAs(["ai.use", "rab.write", "rab.read"], <AiAssistantCard rabId="r1" projectId="p1" version={version} onApplied={vi.fn()} />);
+    expect(await screen.findByText(/Diproses lewat API api\.groq\.com/)).toBeInTheDocument();
+    expect(screen.queryByText(/tidak dikirim ke layanan cloud/)).toBeNull();
   });
 
   it("validates, then sends the request for the selected version", async () => {

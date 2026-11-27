@@ -27,10 +27,12 @@ export function RabListPage() {
   const canWrite = useCan("rab.write");
   const [q, setQ] = useState("");
   // Deep links such as /rab?status=draft (from the dashboard) preselect the filter.
-  const initial = useSearchParams().get("status") ?? "";
+  const params = useSearchParams();
+  const initial = params.get("status") ?? "";
   const [status, setStatus] = useState(initial in RAB_STATUS ? initial : "");
   const [page, setPage] = useState(1);
-  const [creating, setCreating] = useState(false);
+  // /rab?baru=1 (from the command palette) opens the new-RAB dialog straight away.
+  const [creating, setCreating] = useState(() => canWrite && params.get("baru") === "1");
 
   const list = useQuery({
     queryKey: ["rab", "list", { q, status, page }],
@@ -118,13 +120,13 @@ export function RabListPage() {
               {items.map((r) => (
                 <tr key={r.id} className="hover:bg-surface-muted/50">
                   <Td>
-                    <Link href={`/rab/${r.id}`} className="font-medium text-primary hover:underline">
+                    <Link href={`/rab/${r.id}`} className="font-medium text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                       {r.title}
                     </Link>
                     <div className="font-mono text-xs text-muted">{r.number}</div>
                   </Td>
                   <Td>
-                    <Link href={`/proyek/${r.project.id}`} className="hover:underline">
+                    <Link href={`/proyek/${r.project.id}`} className="underline decoration-border-control underline-offset-2 hover:decoration-foreground">
                       {r.project.name}
                     </Link>
                     <div className="text-xs text-muted">{r.project.number}</div>
@@ -153,7 +155,14 @@ export function RabListPage() {
           )}
         </>
       )}
-      <NewRabDialog open={creating} onClose={() => setCreating(false)} />
+      <NewRabDialog
+        open={creating}
+        onClose={() => {
+          setCreating(false);
+          // Drop ?baru=1 so a reload does not reopen the dialog.
+          if (params.get("baru")) window.history.replaceState(null, "", "/rab");
+        }}
+      />
     </div>
   );
 }

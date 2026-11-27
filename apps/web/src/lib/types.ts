@@ -824,6 +824,8 @@ export type Bast = BastListItem &
 export type AiState = "disabled" | "ready" | "unavailable" | "unsafe";
 export type AiStatus = {
   enabled: boolean;
+  provider: "hermes" | "api";
+  provider_host: string | null;
   state: AiState;
   message: string;
   model: string | null;

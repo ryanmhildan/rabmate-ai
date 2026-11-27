@@ -35,7 +35,7 @@ export function SourceLink({ url }: { url: string | null }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer nofollow"
-      className="inline-flex items-center gap-1 text-primary hover:underline"
+      className="inline-flex items-center gap-1 text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary"
     >
       {host}
       <ExternalLink aria-hidden className="size-3" />

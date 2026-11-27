@@ -40,7 +40,7 @@ export function UserMenu() {
   const current = theme ?? "system";
 
   return (
-    <div ref={ref} className="relative ml-auto">
+    <div ref={ref} className="relative">
       <button
         type="button"
         aria-haspopup="menu"

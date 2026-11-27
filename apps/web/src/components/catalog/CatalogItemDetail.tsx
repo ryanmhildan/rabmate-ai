@@ -281,7 +281,7 @@ function ObservationRow({
 
 function BackLink() {
   return (
-    <Link href="/katalog-harga" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
+    <Link href="/katalog-harga" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke katalog harga
     </Link>

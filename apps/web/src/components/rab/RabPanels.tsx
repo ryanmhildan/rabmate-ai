@@ -16,11 +16,17 @@ import {
 } from "@/lib/format";
 import { APPROVAL_ACTION, PRICE_SOURCE_TYPE, RAB_ITEM_TYPE, VERIFICATION_STATUS } from "@/lib/labels";
 import type { RabIssue, RabItem, RabVersion } from "@/lib/types";
+import { EditableCell } from "./EditableCell";
+import { quantityField, unitPriceField } from "./ItemFormDialog";
 
 // --------------------------------------------------------------------------- items
 
+export type InlineField = "quantity" | "unit_price";
+
 type ItemsTableProps = {
   version: RabVersion;
+  /** Saves one inline-edited cell; rejects with the server's message so the cell can show it. */
+  onSaveCell?: (item: RabItem, field: InlineField, value: string) => Promise<unknown>;
   onAdd?: () => void;
   onEdit?: (item: RabItem) => void;
   onDelete?: (item: RabItem) => void;
@@ -28,18 +34,19 @@ type ItemsTableProps = {
 
 const COLUMNS = 8;
 
-export function ItemsTable({ version, onAdd, onEdit, onDelete }: ItemsTableProps) {
+export function ItemsTable({ version, onSaveCell, onAdd, onEdit, onDelete }: ItemsTableProps) {
   const errorItems = new Set(
     version.issues.filter((i) => i.severity === "error" && i.item_id).map((i) => i.item_id),
   );
   const editable = version.editable;
+  const inline = editable && onSaveCell ? onSaveCell : null;
 
   return (
     <Card
       title={`Item (${version.items.length})`}
       actions={
         editable && onAdd ? (
-          <Button size="sm" onClick={onAdd}>
+          <Button size="sm" variant="secondary" onClick={onAdd}>
             <Plus aria-hidden className="size-4" />
             Tambah item
           </Button>
@@ -69,8 +76,10 @@ export function ItemsTable({ version, onAdd, onEdit, onDelete }: ItemsTableProps
           )}
           {version.items.map((item, index) => (
             <tr key={item.id} className={errorItems.has(item.id) ? "bg-danger-soft/40" : undefined}>
-              <Td className="tabular text-muted">{index + 1}</Td>
-              <Td>
+              <Td className="tabular text-muted" data-mobile="hide">
+                {index + 1}
+              </Td>
+              <Td data-title="">
                 <div className="font-medium">{item.name}</div>
                 <div className="text-xs text-muted">
                   {[item.code, item.category].filter(Boolean).join(" · ")}
@@ -83,13 +92,30 @@ export function ItemsTable({ version, onAdd, onEdit, onDelete }: ItemsTableProps
               </Td>
               <Td className="text-xs">{RAB_ITEM_TYPE[item.item_type]}</Td>
               <Td className="tabular text-right whitespace-nowrap">
-                {formatQuantity(item.quantity)} {item.unit}
+                {inline ? (
+                  <EditableCell
+                    value={item.quantity}
+                    display={`${formatQuantity(item.quantity)} ${item.unit}`}
+                    label={`Kuantitas ${item.name}`}
+                    field={quantityField}
+                    onSave={(value) => inline(item, "quantity", value)}
+                  />
+                ) : (
+                  `${formatQuantity(item.quantity)} ${item.unit}`
+                )}
               </Td>
               <Td className="tabular text-right whitespace-nowrap">
-                {item.unit_price === null ? (
-                  <StatusBadge tone="danger">Belum ada harga</StatusBadge>
+                {inline ? (
+                  <EditableCell
+                    value={item.unit_price}
+                    display={unitPrice(item, version.currency)}
+                    label={`Harga satuan ${item.name}`}
+                    field={unitPriceField}
+                    lockedReason={item.price_observation_id ? "Harga dari katalog; ubah lewat tombol Ubah" : undefined}
+                    onSave={(value) => inline(item, "unit_price", value)}
+                  />
                 ) : (
-                  formatUnitPrice(item.unit_price, version.currency)
+                  unitPrice(item, version.currency)
                 )}
               </Td>
               <Td className="tabular text-right font-medium whitespace-nowrap">
@@ -129,6 +155,14 @@ export function ItemsTable({ version, onAdd, onEdit, onDelete }: ItemsTableProps
         </tbody>
       </Table>
     </Card>
+  );
+}
+
+function unitPrice(item: RabItem, currency: string): ReactNode {
+  return item.unit_price === null ? (
+    <StatusBadge tone="danger">Belum ada harga</StatusBadge>
+  ) : (
+    formatUnitPrice(item.unit_price, currency)
   );
 }
 

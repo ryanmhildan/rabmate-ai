@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Sidebar } from "./Sidebar";
 
@@ -17,6 +17,17 @@ describe("Sidebar", () => {
       "href",
       "/katalog-harga",
     );
+  });
+
+  it("groups menus under their work stage", () => {
+    pathname.current = "/";
+    render(<Sidebar />);
+
+    const penjualan = screen.getByRole("region", { name: "Penjualan" });
+    expect(within(penjualan).getAllByRole("link").map((link) => link.textContent)).toEqual([
+      "Penawaran",
+      "Invoice & Pembayaran",
+    ]);
   });
 
   it("marks only the current module as active", () => {

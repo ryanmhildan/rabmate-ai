@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.adapter import AgentAdapter, AgentHealth, AgentState
 from app.ai.hermes import HermesAdapter
+from app.ai.openai_api import OpenAICompatibleAdapter
 from app.core.config import Settings, get_settings
 from app.db.session import get_sessionmaker
 
@@ -22,6 +23,8 @@ SessionFactory = Callable[[], AbstractContextManager[Session]]
 
 def get_agent_adapter(settings: Settings = Depends(get_settings)) -> AgentAdapter:
     """FastAPI dependency; tests override it with a fake adapter (no model needed)."""
+    if settings.ai_provider == "api":
+        return OpenAICompatibleAdapter(settings)
     return HermesAdapter(settings)
 
 
@@ -47,9 +50,9 @@ def agent_health(settings: Settings, adapter: AgentAdapter, *, fresh: bool = Fal
     if not settings.ai_enabled:
         return AgentHealth(
             AgentState.DISABLED,
-            "Asisten AI lokal belum diaktifkan (AI_ENABLED=false). Fitur lain tetap berjalan.",
+            "Asisten AI belum diaktifkan (AI_ENABLED=false). Fitur lain tetap berjalan.",
         )
-    key = settings.hermes_base_url
+    key = settings.ai_target_url
     now = time.monotonic()
     with _cache_lock:
         cached = _cache.get(key)

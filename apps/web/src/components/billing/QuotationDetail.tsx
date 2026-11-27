@@ -98,11 +98,11 @@ export function QuotationDetail() {
               <StatusBadge tone={CLIENT_RESPONSE[q.client_response].tone}>{CLIENT_RESPONSE[q.client_response].label}</StatusBadge>
             )}
             {q.expired && <StatusBadge tone="danger">Kedaluwarsa</StatusBadge>}
-            <Link href={`/rab/${q.rab.id}?v=${q.rab_version_no}`} className="text-primary hover:underline">
+            <Link href={`/rab/${q.rab.id}?v=${q.rab_version_no}`} className="text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
               {q.rab.number} v{q.rab_version_no}
             </Link>
             {q.spk && (
-              <Link href={`/spk-bast/spk/${q.spk.id}`} className="text-primary hover:underline">
+              <Link href={`/spk-bast/spk/${q.spk.id}`} className="text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                 SPK {q.spk.number ?? "(draft)"} · {DOC_STATUS[q.spk.status].label}
               </Link>
             )}
@@ -394,7 +394,7 @@ function TermsTable({ quotation: q, onInvoiced }: { quotation: Quotation; onInvo
               <td className="py-1.5 pr-2 whitespace-nowrap">{t.due_date ? formatTanggal(t.due_date) : "-"}</td>
               <td className="py-1.5">
                 {t.invoice ? (
-                  <Link href={`/invoice/${t.invoice.id}`} className="text-xs text-primary hover:underline">
+                  <Link href={`/invoice/${t.invoice.id}`} className="text-xs text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary">
                     {t.invoice.number ?? "Draft"}
                     {t.invoice.payment_state ? ` · ${PAYMENT_STATE[t.invoice.payment_state].label}` : ` · ${DOC_STATUS[t.invoice.status].label}`}
                   </Link>
@@ -434,7 +434,7 @@ function TermsTable({ quotation: q, onInvoiced }: { quotation: Quotation; onInvo
 
 function BackLink() {
   return (
-    <Link href="/penawaran" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
+    <Link href="/penawaran" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground sm:min-h-0">
       <ArrowLeft aria-hidden className="size-4" />
       Kembali ke daftar penawaran
     </Link>

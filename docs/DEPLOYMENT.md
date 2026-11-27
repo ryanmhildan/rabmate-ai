@@ -7,7 +7,7 @@
 
 ```
 Internet ─HTTPS─> reverse proxy (TLS, HSTS, batas ukuran body, rate limit)
-                    └─> Next.js `next start` (:3000, rewrite /api/* ke API)
+                    └─> Next.js `next start` (:3700, rewrite /api/* ke API)
                           └─> FastAPI/uvicorn (127.0.0.1:8000)
                                 ├─> PostgreSQL 17 (jaringan privat)
                                 └─> Hermes Agent API server (127.0.0.1:8642) → Ollama (lokal)

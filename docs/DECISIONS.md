@@ -766,3 +766,30 @@ Android, browser di dalam aplikasi lain, panel browser Claude) atau Chrome denga
   berubah (PDF tetap `inline`, `X-Frame-Options: DENY`, tidak ditanam lewat iframe).
 - **Web `/health`.** Server web kini punya `GET /health` → `ok` tanpa login, untuk pemeriksa
   kesiapan lokal dan load balancer. Sebelumnya permintaan itu dialihkan ke `/login`.
+
+## ADR-050: Penyedia AI lewat API kompatibel OpenAI (opsional)
+**Status:** Diterima (setelah MVP)
+
+Pemilik produk ingin asisten bisa dipakai tanpa memasang Hermes, Ollama, dan GPU, memakai API
+gratis. Ini melonggarkan prinsip ADR-040 ("data tidak keluar dari komputer ini"), jadi dibuat
+sebagai pilihan sadar, bukan pengganti.
+
+- **Keputusan.** `AI_PROVIDER=hermes` (bawaan, tidak berubah) atau `api`. Mode `api` memakai
+  `OpenAICompatibleAdapter` (`app/ai/openai_api.py`) ke `AI_API_BASE_URL` + `/chat/completions`
+  dengan `AI_API_KEY` dan `AI_API_MODEL`. Satu adapter melayani Groq, Google Gemini (endpoint
+  OpenAI-nya), OpenRouter, dan penyedia lain yang meniru API OpenAI. Tidak ada fallback otomatis
+  di antara dua mode.
+- **Kenapa tanpa cek toolset.** Penyedia hanya melengkapi teks; tidak ada agen dengan akses
+  terminal atau file. Konteks tetap dikumpulkan backend lewat tool read-only yang sama (ADR-041),
+  dan jawaban tetap melewati validasi kutipan, angka, dan klaim verifikasi yang sama.
+- **Batas.** URL wajib `https` (kecuali `http` ke loopback, mis. `/v1` milik Ollama sendiri).
+  Kesehatan dicek dengan `GET /models` (gratis, membuktikan kunci berlaku) dan di-cache 30 detik;
+  tidak ada probe sebelum setiap permintaan. `temperature` 0. HTTP 429 (batas tier gratis) dicoba
+  ulang sekali, lalu dilaporkan sebagai "batas pemakaian tercapai". Log hanya status dan durasi.
+- **Kejujuran di UI.** `GET /ai/status` mengembalikan `provider` dan `provider_host`. Kartu asisten
+  dan chat proyek menyebut host penerima data di mode `api`, dan hanya mengatakan "tidak dikirim
+  ke layanan cloud" di mode `hermes`. Teks lain yang dulu menyebut "AI lokal" (catatan item, pesan
+  error) kini netral karena berlaku untuk kedua mode.
+- **Risiko yang diterima.** Isi RAB, harga katalog, dan teks dokumen sumber dibaca penyedia API.
+  Tier gratis Gemini dapat memakai prompt untuk memperbaiki produknya. Pilih penyedia sesuai
+  kebijakan data organisasi.

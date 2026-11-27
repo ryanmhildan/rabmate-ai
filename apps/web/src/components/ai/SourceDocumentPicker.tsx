@@ -133,7 +133,7 @@ export function SourceDocumentPicker({
           Diunggah {selected.uploaded_by.full_name}.
           <a
             href={sourceDocumentFileUrl(selected.id)}
-            className="inline-flex items-center gap-1 text-primary hover:underline"
+            className="inline-flex items-center gap-1 text-primary underline decoration-border-control underline-offset-2 hover:decoration-primary"
           >
             <Download aria-hidden className="size-3" />
             Unduh asli

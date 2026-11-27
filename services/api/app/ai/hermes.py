@@ -163,7 +163,7 @@ class HermesAdapter(AgentAdapter):
             raise AgentUnavailableError("Kunci API Hermes ditolak.")
         if response.status_code >= 400:
             logger.warning("hermes completion failed: HTTP %s", response.status_code)
-            reason = _error_message(response)
+            reason = provider_error_message(response)
             raise AgentResponseError(
                 f"Hermes mengembalikan HTTP {response.status_code}"
                 + (f": {reason}" if reason else ".")
@@ -212,7 +212,7 @@ class HermesAdapter(AgentAdapter):
         raise AgentUnavailableError()  # pragma: no cover - loop always returns or raises
 
 
-def _error_message(response: httpx2.Response) -> str | None:
+def provider_error_message(response: httpx2.Response) -> str | None:
     """Hermes' own error text (e.g. a context-window refusal), shortened; never logged."""
     try:
         error = response.json().get("error")

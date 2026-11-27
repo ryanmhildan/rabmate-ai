@@ -13,7 +13,7 @@ const VARIANTS: Record<Variant, string> = {
 
 // 44px tall on touch-sized screens (tap target), compact from `sm` up.
 const SIZES: Record<Size, string> = {
-  sm: "min-h-11 sm:min-h-8 px-2.5 text-xs gap-1.5",
+  sm: "min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 px-2.5 text-xs gap-1.5",
   md: "min-h-11 sm:min-h-9 px-3.5 text-sm gap-2",
 };
 
