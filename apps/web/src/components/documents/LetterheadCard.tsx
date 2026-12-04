@@ -19,9 +19,9 @@ export const LETTERHEAD_MAX_BYTES = 2 * 1024 * 1024;
 const ACCEPT = "image/png,image/jpeg,.png,.jpg,.jpeg";
 
 /** Client-side checks before an upload (the server decodes the image and checks again). */
-export function letterheadProblem(file: File): string | null {
+export function letterheadProblem(file: File, label = "kop surat"): string | null {
   if (file.size === 0) return "File kosong.";
-  if (file.size > LETTERHEAD_MAX_BYTES) return "Ukuran file kop surat melebihi 2 MB.";
+  if (file.size > LETTERHEAD_MAX_BYTES) return `Ukuran file ${label} melebihi 2 MB.`;
   const name = file.name.toLowerCase();
   if (![".png", ".jpg", ".jpeg"].some((ext) => name.endsWith(ext))) {
     return "Format tidak didukung. Unggah gambar PNG atau JPEG.";

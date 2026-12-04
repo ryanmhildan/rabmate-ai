@@ -8,7 +8,12 @@ from typing import Annotated, Any
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
-from app.modules.documents.models import DocumentStatus, DocumentType, FileFormat
+from app.modules.documents.models import (
+    DocumentImageKind,
+    DocumentStatus,
+    DocumentType,
+    FileFormat,
+)
 from app.modules.identity.schemas import UserBrief, blank_to_none
 
 Tagline = Annotated[
@@ -63,6 +68,8 @@ class DocumentSettingsFields(BaseModel):
     payment_account_holder: AccountHolder = None
     spk_terms: Terms = None
     bast_terms: Terms = None
+    signer_name: AccountHolder = None
+    signer_title: AccountHolder = None
 
 
 class DocumentSettingsUpdate(DocumentSettingsFields):
@@ -88,6 +95,25 @@ class LetterheadOut(BaseModel):
     height_px: int
     uploaded_at: datetime = Field(validation_alias="created_at")
     uploaded_by: UserBrief | None
+
+
+class DocumentImageOut(LetterheadOut):
+    """Logo, signature, or stamp image (metadata; the PNG is a separate download)."""
+
+    kind: DocumentImageKind
+
+
+class DocumentImagesOut(BaseModel):
+    logo: DocumentImageOut | None
+    signature: DocumentImageOut | None
+    stamp: DocumentImageOut | None
+
+
+class IssueOptions(BaseModel):
+    """Per issuance: leave the signature or stamp off this document (ADR-052)."""
+
+    signature: bool = True
+    stamp: bool = True
 
 
 class FileOut(BaseModel):

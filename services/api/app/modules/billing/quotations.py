@@ -35,6 +35,7 @@ from app.modules.billing.workflow import DELETABLE, Action
 from app.modules.documents import service as documents
 from app.modules.documents.models import DocumentType, FileFormat, IssuedDocument
 from app.modules.documents.render_billing import render_quotation_pdf
+from app.modules.documents.schemas import IssueOptions
 from app.modules.documents.service import (
     CONTENT_TYPES,
     AlreadyIssuedError,
@@ -42,7 +43,12 @@ from app.modules.documents.service import (
     RenderedFile,
     safe_filename,
 )
-from app.modules.documents.snapshot import Issuance, SnapshotIntegrityError, snapshot_sha256
+from app.modules.documents.snapshot import (
+    Issuance,
+    SnapshotIntegrityError,
+    apply_sign_options,
+    snapshot_sha256,
+)
 from app.modules.identity.permissions import Permission
 from app.modules.numbering.service import format_number, next_value
 from app.modules.projects.models import Project
@@ -354,6 +360,7 @@ def _snapshot(
             organization=ctx.organization,
             settings_row=documents.settings_row(db, ctx),
             letterhead=documents.letterhead_row(db, ctx),
+            images=documents.image_rows(db, ctx),
             quotation=quotation,
             rab=rab,
             version=version,
@@ -368,7 +375,7 @@ def _snapshot(
 def preview_pdf(db: Session, ctx: RequestContext, quotation_id: uuid.UUID) -> RenderedFile:
     quotation = get(db, ctx, quotation_id)
     snapshot = _snapshot(db, ctx, quotation, None)
-    content = render_quotation_pdf(snapshot, None, documents.letterhead_png(db, ctx, snapshot))
+    content = render_quotation_pdf(snapshot, None, documents.document_images(db, ctx, snapshot))
     name = safe_filename(f"PRATINJAU_{quotation.number}")
     return RenderedFile(f"{name}.pdf", CONTENT_TYPES[FileFormat.PDF], content)
 
@@ -381,7 +388,11 @@ class Issued:
 
 
 def issue(
-    db: Session, ctx: RequestContext, quotation_id: uuid.UUID, idempotency_key: str | None
+    db: Session,
+    ctx: RequestContext,
+    quotation_id: uuid.UUID,
+    idempotency_key: str | None,
+    sign: IssueOptions | None = None,
 ) -> Issued:
     quotation = get(db, ctx, quotation_id, lock=True)
     if idempotency_key and (existing := documents.find_by_key(db, ctx, idempotency_key)):
@@ -400,6 +411,8 @@ def issue(
     snapshot = _snapshot(
         db, ctx, quotation, Issuance(quotation.number, issued_at, ctx.user.full_name)
     )
+    sign = sign or IssueOptions()
+    apply_sign_options(snapshot, sign.signature, sign.stamp)
     digest = snapshot_sha256(snapshot)
     try:
         document = documents.store_document(
@@ -415,7 +428,7 @@ def issue(
             digest=digest,
             files={
                 FileFormat.PDF: render_quotation_pdf(
-                    snapshot, digest, documents.letterhead_png(db, ctx, snapshot)
+                    snapshot, digest, documents.document_images(db, ctx, snapshot)
                 )
             },
             idempotency_key=idempotency_key,

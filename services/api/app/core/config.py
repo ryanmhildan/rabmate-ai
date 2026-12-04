@@ -101,9 +101,13 @@ class Settings(BaseSettings):
     # Uploaded source documents for extraction (ADR-043).
     upload_max_mb: int = Field(default=10, ge=1, le=50)
     intake_max_pages: int = Field(default=50, ge=1, le=500)
-    # OCR for scanned pages and images: Tesseract, detected at runtime. Off or not installed =
-    # those pages are reported as unreadable (never guessed).
+    # OCR for scanned pages and images (ADR-051). "auto": Tesseract when installed, else the AI
+    # API's vision (AI_PROVIDER=api only); "tesseract" or "ai" force one. Unavailable = those
+    # pages are reported as unreadable (never guessed).
     ocr_enabled: bool = True
+    ocr_provider: Literal["auto", "tesseract", "ai"] = "auto"
+    # Vision model for AI OCR; empty = AI_API_MODEL.
+    ocr_ai_model: str = Field(default="", max_length=200)
     tesseract_cmd: str | None = None
     ocr_languages: str = Field(default="ind+eng", pattern=r"^[a-z_]{3,}(\+[a-z_]{3,})*$")
     ocr_timeout_seconds: int = Field(default=60, ge=5, le=600)

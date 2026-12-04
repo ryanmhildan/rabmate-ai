@@ -1,12 +1,16 @@
-"""OCR for scanned pages and images: Tesseract when installed, otherwise honestly unavailable.
+"""OCR for scanned pages and images (ADR-051): Tesseract on this machine, or the AI API's vision.
 
 Tesseract is run as a fixed command on a temporary image file — no shell, no arguments taken
-from documents or the AI, a timeout per page — and its text is treated like any other document
-text (untrusted data, checked by the extraction rules). Nothing is sent anywhere.
+from documents or the AI, a timeout per page — and nothing leaves the machine. The AI engine
+sends the page image to the configured OpenAI-compatible provider (e.g. Gemini) and asks for a
+plain transcription. Either way the text is treated like any other document text (untrusted
+data, checked by the extraction rules). OCR_PROVIDER picks one, or "auto": Tesseract when it is
+installed, otherwise the AI API when AI_PROVIDER=api is configured.
 """
 
 from __future__ import annotations
 
+import base64
 import logging
 import os
 import shutil
@@ -16,6 +20,9 @@ import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
+from urllib.parse import urlsplit
+
+import httpx2
 
 from app.core.config import Settings
 
@@ -124,7 +131,103 @@ class TesseractOcr:
         return result.stdout.decode("utf-8", "replace")
 
 
-_engines: dict[tuple[str | None, str, int, bool], OcrEngine] = {}
+AI_OCR_PROMPT = (
+    "Salin semua teks pada gambar ini persis seperti tertulis, baris demi baris dari atas ke "
+    "bawah. Untuk tabel, tulis satu baris per baris tabel dan pisahkan kolom dengan ' | '. "
+    "Jangan menerjemahkan, merangkum, memperbaiki, atau menambah apa pun, dan jangan menulis "
+    "penjelasan. Angka dan tanda baca disalin apa adanya. Bila tidak ada teks, jawab kosong."
+)
+
+
+class AiVisionOcr:
+    """Transcribes a page image with the AI API (OpenAI-compatible chat with an image part)."""
+
+    def __init__(
+        self,
+        base_url: str,
+        api_key: str,
+        model: str,
+        timeout: float,
+        transport: httpx2.BaseTransport | None = None,
+    ) -> None:
+        self._base_url = base_url.rstrip("/") + "/"
+        self._host = urlsplit(base_url).hostname or base_url
+        self._api_key = api_key
+        self._model = model
+        self._timeout = timeout
+        self._transport = transport
+
+    def status(self) -> OcrStatus:
+        # No network probe: the assistant's health check already proves the key works.
+        return OcrStatus(
+            True,
+            f"OCR lewat AI {self._model} di {self._host}: gambar halaman scan dikirim ke "
+            "penyedia itu.",
+            f"ai:{self._model}",
+        )
+
+    def image_to_text(self, png: bytes) -> str:
+        image = "data:image/png;base64," + base64.b64encode(png).decode("ascii")
+        body = {
+            "model": self._model,
+            "stream": False,
+            "temperature": 0,
+            "messages": [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": AI_OCR_PROMPT},
+                        {"type": "image_url", "image_url": {"url": image}},
+                    ],
+                }
+            ],
+        }
+        try:
+            with httpx2.Client(
+                base_url=self._base_url,
+                headers={"Authorization": f"Bearer {self._api_key}"},
+                timeout=httpx2.Timeout(self._timeout, connect=min(self._timeout, 10.0)),
+                follow_redirects=False,
+                transport=self._transport,
+            ) as client:
+                response = client.post("chat/completions", json=body)
+        except httpx2.TimeoutException:
+            limit = int(self._timeout)
+            raise OcrError(f"OCR AI melewati batas {limit} detik per halaman.") from None
+        except httpx2.TransportError:
+            raise OcrError(f"OCR AI: {self._host} tidak dapat dihubungi.") from None
+        if response.status_code == 429:
+            raise OcrError(f"OCR AI: batas pemakaian {self._host} tercapai, coba lagi nanti.")
+        if response.status_code in (401, 403):
+            raise OcrError(f"OCR AI: kunci API ditolak {self._host}.")
+        if response.status_code >= 400:
+            logger.warning("ai ocr failed: HTTP %s", response.status_code)
+            raise OcrError(f"OCR AI: {self._host} mengembalikan HTTP {response.status_code}.")
+        try:
+            text = response.json()["choices"][0]["message"].get("content")
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+            raise OcrError("OCR AI: format jawaban tidak dikenali.") from None
+        return text if isinstance(text, str) else ""
+
+
+class FallbackOcr:
+    """Tesseract when it is usable, otherwise the AI engine (OCR_PROVIDER=auto)."""
+
+    def __init__(self, local: OcrEngine, remote: OcrEngine) -> None:
+        self._local = local
+        self._remote = remote
+
+    def _engine(self) -> OcrEngine:
+        return self._local if self._local.status().available else self._remote
+
+    def status(self) -> OcrStatus:
+        return self._engine().status()
+
+    def image_to_text(self, png: bytes) -> str:
+        return self._engine().image_to_text(png)
+
+
+_engines: dict[tuple[object, ...], OcrEngine] = {}
 _engines_lock = threading.Lock()
 
 
@@ -135,6 +238,12 @@ def get_ocr(settings: Settings) -> OcrEngine:
         settings.ocr_languages,
         settings.ocr_timeout_seconds,
         settings.ocr_enabled,
+        settings.ocr_provider,
+        settings.ai_enabled,
+        settings.ai_provider,
+        settings.ai_api_base_url,
+        settings.ai_api_key.get_secret_value(),
+        settings.ocr_ai_model or settings.ai_api_model,
     )
     with _engines_lock:
         engine = _engines.get(key)
@@ -144,15 +253,38 @@ def get_ocr(settings: Settings) -> OcrEngine:
         return engine
 
 
+NOT_INSTALLED = (
+    "OCR tidak tersedia: Tesseract belum terpasang. Halaman hasil scan dan gambar tidak "
+    "dapat dibaca; PDF digital, XLSX, dan CSV tetap dapat diproses."
+)
+
+
 def _build(settings: Settings) -> OcrEngine:
     if not settings.ocr_enabled:
         return NoOcr("OCR dinonaktifkan (OCR_ENABLED=false).")
+    local = _tesseract(settings)
+    remote = _ai(settings)
+    if settings.ocr_provider == "tesseract":
+        return local
+    if settings.ocr_provider == "ai":
+        return remote
+    return FallbackOcr(local, remote)
+
+
+def _tesseract(settings: Settings) -> OcrEngine:
     candidates = [settings.tesseract_cmd, shutil.which("tesseract"), str(WINDOWS_DEFAULT)]
     executable = next((c for c in candidates if c and Path(c).is_file()), None)
     if executable is None:
-        return NoOcr(
-            "OCR tidak tersedia: Tesseract belum terpasang. Halaman hasil scan dan gambar tidak "
-            "dapat dibaca; PDF digital, XLSX, dan CSV tetap dapat diproses."
-        )
+        return NoOcr(NOT_INSTALLED)
     languages = tuple(settings.ocr_languages.split("+"))
     return TesseractOcr(executable, languages, float(settings.ocr_timeout_seconds))
+
+
+def _ai(settings: Settings) -> OcrEngine:
+    model = (settings.ocr_ai_model or settings.ai_api_model).strip()
+    key = settings.ai_api_key.get_secret_value()
+    if not (settings.ai_enabled and settings.ai_provider == "api" and key and model):
+        return NoOcr(
+            NOT_INSTALLED + " OCR lewat AI butuh AI_ENABLED=true dan AI_PROVIDER=api (mis. Gemini)."
+        )
+    return AiVisionOcr(settings.ai_api_base_url, key, model, float(settings.ocr_timeout_seconds))

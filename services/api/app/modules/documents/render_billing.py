@@ -25,15 +25,17 @@ from app.modules.documents import formatting as fmt
 from app.modules.documents.pdf_common import (
     FONT,
     LINE,
+    DocImages,
     Styles,
     amounts_table,
     build_pdf,
+    company_sign,
     content_width,
     esc,
     footer_left,
     label_value_table,
     letterhead,
-    letterhead_image,
+    marks,
     page_furniture,
     preview_banner,
     signature_block,
@@ -91,10 +93,11 @@ def grid_table(rows: list[list[Any]], widths: list[float], accent: colors.Color)
 def render_quotation_pdf(
     snapshot: dict[str, Any],
     verification_code: str | None = None,
-    letterhead_png: bytes | None = None,
+    images: DocImages | None = None,
 ) -> bytes:
     document = snapshot["document"]
     settings = snapshot["settings"]
+    m = marks(settings, images)
     quotation = snapshot["quotation"]
     currency = snapshot["currency"]
     preview = bool(document["preview"])
@@ -121,9 +124,15 @@ def render_quotation_pdf(
     ]
     if quotation["valid_until"]:
         right.append(f"Berlaku sampai {esc(fmt.tanggal(quotation['valid_until']))}")
-    image = letterhead_image(settings, letterhead_png)
     story: list[Flowable] = letterhead(
-        snapshot["company"], settings, right, styles, width, accent, image=image
+        snapshot["company"],
+        settings,
+        right,
+        styles,
+        width,
+        accent,
+        image=m.letterhead,
+        logo=m.logo,
     )
     if preview:
         story += preview_banner(
@@ -198,6 +207,7 @@ def render_quotation_pdf(
                 approval_notes(quotation, document),
                 styles,
                 width,
+                company=company_sign(snapshot, m, quotation["approved_by"]),
             )
         )
     )
@@ -264,10 +274,11 @@ def terms_table(
 def render_invoice_pdf(
     snapshot: dict[str, Any],
     verification_code: str | None = None,
-    letterhead_png: bytes | None = None,
+    images: DocImages | None = None,
 ) -> bytes:
     document = snapshot["document"]
     settings = snapshot["settings"]
+    m = marks(settings, images)
     invoice = snapshot["invoice"]
     totals = snapshot["totals"]
     currency = snapshot["currency"]
@@ -289,9 +300,15 @@ def render_invoice_pdf(
         if invoice["due_date"]
         else "Jatuh tempo -",
     ]
-    image = letterhead_image(settings, letterhead_png)
     story: list[Flowable] = letterhead(
-        snapshot["company"], settings, right, styles, width, accent, image=image
+        snapshot["company"],
+        settings,
+        right,
+        styles,
+        width,
+        accent,
+        image=m.letterhead,
+        logo=m.logo,
     )
     if preview:
         story += preview_banner(
@@ -417,6 +434,7 @@ def render_invoice_pdf(
                 approval_notes(invoice, document),
                 styles,
                 width,
+                company=company_sign(snapshot, m, invoice["approved_by"]),
             )
         )
     )

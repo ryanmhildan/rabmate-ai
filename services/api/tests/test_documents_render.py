@@ -148,8 +148,8 @@ def test_issued_pdf_shows_the_snapshot_and_is_deterministic() -> None:
     for expected in (
         "RENCANA ANGGARAN BIAYA",
         "RAB-2026-0001/V1",
-        "PT Contoh Teknik Nusantara",
-        "NPWP 01.234.567.8-901.000",
+        "PT CONTOH TEKNIK NUSANTARA",
+        "NPWP: 01.234.567.8-901.000",
         "CV Klien Makmur",
         "Kabel UTP Cat6",
         "Rp 1.311.500",

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { RabImportPreview } from "@/components/rab/RabImportPage";
 import { formatBytes } from "@/lib/documents";
 import type { DocumentSettings, ImportJob, IssuedDocument, RabVersion } from "@/lib/types";
-import { renderAs } from "@/test/render";
+import { renderAs, renderWithQuery } from "@/test/render";
 import { DocumentSettingsForm } from "./DocumentSettingsPanel";
 import { IssueDocumentDialog } from "./IssueDocumentDialog";
 import { RabDocumentsCard } from "./RabDocumentsCard";
@@ -42,14 +42,15 @@ const issued: IssuedDocument = {
 
 describe("IssueDocumentDialog", () => {
   it("retries with the same idempotency key, so a retry cannot issue twice", async () => {
-    const fetchMock = vi
+    const issue = vi
       .fn()
       .mockRejectedValueOnce(new TypeError("network down"))
       .mockResolvedValueOnce(json(201, issued));
+    const fetchMock = withNoImages(issue);
     vi.stubGlobal("fetch", fetchMock);
     const onIssued = vi.fn();
     const onClose = vi.fn();
-    render(
+    renderWithQuery(
       <IssueDocumentDialog
         open
         endpoint="/rab/r1/versions/1/documents"
@@ -67,33 +68,65 @@ describe("IssueDocumentDialog", () => {
 
     await vi.waitFor(() => expect(onIssued).toHaveBeenCalledWith(issued));
     expect(onClose).toHaveBeenCalled();
-    const keys = fetchMock.mock.calls.map(([, init]) => new Headers((init as RequestInit).headers).get("Idempotency-Key"));
+    const keys = issue.mock.calls.map(([, init]) => new Headers((init as RequestInit).headers).get("Idempotency-Key"));
     expect(keys[0]).toMatch(/^issue-[0-9a-f-]{36}$/);
     expect(keys[1]).toBe(keys[0]);
-    expect(String(fetchMock.mock.calls[0][0])).toBe("/api/v1/rab/r1/versions/1/documents");
+    expect(String(issue.mock.calls[0][0])).toBe("/api/v1/rab/r1/versions/1/documents");
   });
 
   it("links to the document that is already issued", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(
-        json(409, {
+      withNoImages(
+        vi.fn().mockResolvedValue(
+          json(409, {
           error: {
             code: "already_issued",
             message: "Versi ini sudah memiliki dokumen terbit yang berlaku.",
             details: { document_id: "d9", number: "RAB-2026-0001/V1" },
             request_id: null,
           },
-        }),
+          }),
+        ),
       ),
     );
-    render(
+    renderWithQuery(
       <IssueDocumentDialog open endpoint="/rab/r1/versions/1/documents" title="Terbitkan" summary="x" onClose={vi.fn()} onIssued={vi.fn()} />,
     );
     await userEvent.click(screen.getByRole("button", { name: "Terbitkan" }));
     expect(await screen.findByRole("link", { name: /lihat dokumen/i })).toHaveAttribute("href", "/dokumen/d9");
   });
+
+  it("lets the issuer leave the uploaded signature or stamp off", async () => {
+    const image = { filename: "x.png", content_type: "image/png", size_bytes: 10, sha256: "a".repeat(64), width_px: 300, height_px: 100, uploaded_at: "2026-12-04T00:00:00Z", uploaded_by: null };
+    const issue = vi.fn().mockResolvedValue(json(201, issued));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init?: RequestInit) =>
+        String(url).includes("/document-settings/images")
+          ? Promise.resolve(json(200, { logo: null, signature: { ...image, kind: "signature" }, stamp: { ...image, kind: "stamp" } }))
+          : issue(url, init),
+      ),
+    );
+    renderWithQuery(
+      <IssueDocumentDialog open endpoint="/quotations/q1/issue" title="Terbitkan" summary="x" onClose={vi.fn()} onIssued={vi.fn()} />,
+    );
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Pakai tanda tangan" }));
+    expect(screen.getByRole("checkbox", { name: "Pakai cap perusahaan" })).toBeChecked();
+    await userEvent.click(screen.getByRole("button", { name: "Terbitkan" }));
+    await vi.waitFor(() => expect(issue).toHaveBeenCalled());
+    expect(JSON.parse(String((issue.mock.calls[0][1] as RequestInit).body))).toEqual({ signature: false, stamp: true });
+  });
 });
+
+/** The dialog first asks which images exist; these tests have none, then hit `issue`. */
+function withNoImages(issue: (url: string, init?: RequestInit) => Promise<Response>) {
+  return vi.fn((url: string, init?: RequestInit) =>
+    String(url).includes("/document-settings/images")
+      ? Promise.resolve(json(200, { logo: null, signature: null, stamp: null }))
+      : issue(url, init),
+  );
+}
 
 function version(overrides: Partial<RabVersion> = {}): RabVersion {
   return {
@@ -191,6 +224,8 @@ const settings: DocumentSettings = {
   payment_account_holder: null,
   spk_terms: null,
   bast_terms: null,
+  signer_name: null,
+  signer_title: null,
   version: 0,
   updated_at: null,
 };

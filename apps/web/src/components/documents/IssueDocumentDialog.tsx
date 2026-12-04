@@ -1,13 +1,15 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { FormError } from "@/components/ui/Field";
-import { ApiError, apiFetch, errorMessage } from "@/lib/api";
+import { ApiError, api, apiFetch, errorMessage } from "@/lib/api";
 import { newIdempotencyKey } from "@/lib/documents";
-import type { IssuedDocument } from "@/lib/types";
+import type { DocumentImages, IssuedDocument } from "@/lib/types";
+import { DOCUMENT_IMAGES_KEY } from "./DocumentImagesCard";
 
 const DEFAULT_POINTS = [
   "Data saat ini dibekukan sebagai snapshot; berkas dibuat sekali dan disimpan.",
@@ -41,6 +43,15 @@ function IssueForm({ endpoint, summary, points = DEFAULT_POINTS, onClose, onIssu
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [existingId, setExistingId] = useState<string | null>(null);
+  const [signature, setSignature] = useState(true);
+  const [stamp, setStamp] = useState(true);
+  // The choice is offered only for images the organization has uploaded (ADR-052).
+  const images = useQuery({
+    queryKey: DOCUMENT_IMAGES_KEY,
+    queryFn: ({ signal }) => api.get<DocumentImages>("/document-settings/images", { signal }),
+  });
+  const hasSignature = Boolean(images.data?.signature);
+  const hasStamp = Boolean(images.data?.stamp);
 
   const issue = async () => {
     setBusy(true);
@@ -49,6 +60,7 @@ function IssueForm({ endpoint, summary, points = DEFAULT_POINTS, onClose, onIssu
       const document = await apiFetch<IssuedDocument>(endpoint, {
         method: "POST",
         headers: { "Idempotency-Key": key },
+        json: { signature, stamp },
       });
       onIssued(document);
       onClose();
@@ -77,6 +89,34 @@ function IssueForm({ endpoint, summary, points = DEFAULT_POINTS, onClose, onIssu
           <li key={point}>{point}</li>
         ))}
       </ul>
+      {(hasSignature || hasStamp) && (
+        <fieldset className="space-y-1">
+          <legend className="mb-1 font-medium">Di kolom perusahaan</legend>
+          {hasSignature && (
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={signature}
+                onChange={(event) => setSignature(event.target.checked)}
+              />
+              Pakai tanda tangan
+            </label>
+          )}
+          {hasStamp && (
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={stamp}
+                onChange={(event) => setStamp(event.target.checked)}
+              />
+              Pakai cap perusahaan
+            </label>
+          )}
+          <p className="text-xs text-muted-foreground">Pilihan ini ikut dibekukan bersama dokumen.</p>
+        </fieldset>
+      )}
       <div className="flex justify-end gap-2 border-t border-border pt-4">
         <Button variant="secondary" onClick={onClose} disabled={busy}>
           Batal

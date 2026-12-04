@@ -16,6 +16,7 @@ from reportlab.platypus import Flowable, KeepTogether, LongTable, Paragraph, Spa
 
 from app.modules.documents import formatting as fmt
 from app.modules.documents.pdf_common import (
+    DocImages,
     Styles,
     amounts_table,
     build_pdf,
@@ -24,7 +25,7 @@ from app.modules.documents.pdf_common import (
     footer_left,
     label_value_table,
     letterhead,
-    letterhead_image,
+    marks,
     page_furniture,
     party_signature_block,
     preview_banner,
@@ -105,10 +106,11 @@ def _finish(
 def render_spk_pdf(
     snapshot: dict[str, Any],
     verification_code: str | None = None,
-    letterhead_png: bytes | None = None,
+    images: DocImages | None = None,
 ) -> bytes:
     document = snapshot["document"]
     settings = snapshot["settings"]
+    m = marks(settings, images)
     spk = snapshot["spk"]
     contract = snapshot["contract"]
     currency = snapshot["currency"]
@@ -130,7 +132,8 @@ def render_spk_pdf(
         styles,
         width,
         accent,
-        image=letterhead_image(settings, letterhead_png),
+        image=m.letterhead,
+        logo=m.logo,
     )
     if preview:
         story += preview_banner(
@@ -235,6 +238,8 @@ def render_spk_pdf(
                 _internal_notes(spk, document),
                 styles,
                 width,
+                company_column=1,
+                company_marks=m,
             )
         )
     )
@@ -284,10 +289,11 @@ def _spk_items_table(
 def render_bast_pdf(
     snapshot: dict[str, Any],
     verification_code: str | None = None,
-    letterhead_png: bytes | None = None,
+    images: DocImages | None = None,
 ) -> bytes:
     document = snapshot["document"]
     settings = snapshot["settings"]
+    m = marks(settings, images)
     bast = snapshot["bast"]
     preview = bool(document["preview"])
     accent = colors.HexColor(settings["accent_color"])
@@ -307,7 +313,8 @@ def render_bast_pdf(
         styles,
         width,
         accent,
-        image=letterhead_image(settings, letterhead_png),
+        image=m.letterhead,
+        logo=m.logo,
     )
     if preview:
         story += preview_banner(
@@ -388,6 +395,8 @@ def render_bast_pdf(
                 _internal_notes(bast, document),
                 styles,
                 width,
+                company_column=0,
+                company_marks=m,
             )
         )
     )

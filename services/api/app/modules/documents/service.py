@@ -36,6 +36,8 @@ from app.modules.audit import service as audit
 from app.modules.documents import letterhead, schemas
 from app.modules.documents.models import (
     DocumentFile,
+    DocumentImage,
+    DocumentImageKind,
     DocumentLetterhead,
     DocumentSettings,
     DocumentStatus,
@@ -43,12 +45,15 @@ from app.modules.documents.models import (
     FileFormat,
     IssuedDocument,
 )
+from app.modules.documents.pdf_common import DocImages
 from app.modules.documents.render_pdf import render_rab_pdf
 from app.modules.documents.render_xlsx import render_rab_xlsx
+from app.modules.documents.schemas import IssueOptions
 from app.modules.documents.snapshot import (
     SCHEMA_VERSION,
     Issuance,
     SnapshotIntegrityError,
+    apply_sign_options,
     build_rab_snapshot,
     settings_values,
     snapshot_sha256,
@@ -131,7 +136,15 @@ SETTINGS_FIELDS = (
     "payment_account_holder",
     "spk_terms",
     "bast_terms",
+    "signer_name",
+    "signer_title",
 )
+
+IMAGE_RULES = {
+    DocumentImageKind.LOGO: letterhead.LOGO,
+    DocumentImageKind.SIGNATURE: letterhead.SIGNATURE,
+    DocumentImageKind.STAMP: letterhead.STAMP,
+}
 
 
 def settings_row(db: Session, ctx: RequestContext) -> DocumentSettings | None:
@@ -190,19 +203,123 @@ def letterhead_row(
     return db.execute(query.execution_options(populate_existing=True)).scalar_one_or_none()
 
 
-def letterhead_png(db: Session, ctx: RequestContext, snapshot: dict[str, Any]) -> bytes | None:
-    """Bytes of the letterhead a snapshot names (None when it names none).
+def document_images(db: Session, ctx: RequestContext, snapshot: dict[str, Any]) -> DocImages:
+    """Bytes of the images a snapshot names (letterhead, logo, signature, stamp).
 
-    The snapshot and the bytes are read in the same transaction; a mismatch means the image was
+    The snapshot and the bytes are read in the same transaction; a mismatch means an image was
     replaced in between, and the caller should simply try again.
     """
-    expected = snapshot["settings"].get("letterhead")
-    if not expected:
-        return None
-    row = letterhead_row(db, ctx, with_content=True)
-    if row is None or row.sha256 != expected["sha256"]:
-        raise ConflictError("Kop surat baru saja diganti atau dihapus. Coba lagi.")
-    return row.content
+    settings = snapshot["settings"]
+    found: dict[str, bytes | None] = {}
+    expected = settings.get("letterhead")
+    if expected:
+        row = letterhead_row(db, ctx, with_content=True)
+        if row is None or row.sha256 != expected["sha256"]:
+            raise ConflictError("Kop surat baru saja diganti atau dihapus. Coba lagi.")
+        found["letterhead"] = row.content
+    wanted = {kind: settings.get(kind.value) for kind in DocumentImageKind}
+    if any(wanted.values()):
+        rows = image_rows(db, ctx, with_content=True)
+        for kind, ref in wanted.items():
+            if not ref:
+                continue
+            image = rows.get(kind)
+            if image is None or image.sha256 != ref["sha256"]:
+                raise ConflictError("Logo, tanda tangan, atau cap baru saja diganti. Coba lagi.")
+            found[kind.value] = image.content
+    return DocImages(**found)
+
+
+def image_rows(
+    db: Session, ctx: RequestContext, *, with_content: bool = False
+) -> dict[DocumentImageKind, DocumentImage]:
+    query = select(DocumentImage).where(DocumentImage.organization_id == ctx.organization_id)
+    if with_content:
+        query = query.options(undefer(DocumentImage.content))
+    rows = db.execute(query.execution_options(populate_existing=True)).scalars().all()
+    return {row.kind: row for row in rows}
+
+
+def image_row(
+    db: Session, ctx: RequestContext, kind: DocumentImageKind, *, with_content: bool = False
+) -> DocumentImage | None:
+    return image_rows(db, ctx, with_content=with_content).get(kind)
+
+
+IMAGE_LABELS = {
+    DocumentImageKind.LOGO: "Logo",
+    DocumentImageKind.SIGNATURE: "Tanda tangan",
+    DocumentImageKind.STAMP: "Cap perusahaan",
+}
+
+
+def upload_image(
+    db: Session,
+    ctx: RequestContext,
+    kind: DocumentImageKind,
+    filename: str | None,
+    content: bytes,
+) -> DocumentImage:
+    try:
+        image = letterhead.normalize(content, IMAGE_RULES[kind])
+    except letterhead.LetterheadImageError as exc:
+        raise BusinessValidationError(str(exc)) from None
+    row = db.execute(
+        select(DocumentImage)
+        .where(DocumentImage.organization_id == ctx.organization_id, DocumentImage.kind == kind)
+        .with_for_update(of=DocumentImage)
+    ).scalar_one_or_none()
+    replaced = row is not None
+    if row is None:
+        row = DocumentImage(organization_id=ctx.organization_id, kind=kind)
+        db.add(row)
+    row.filename = display_filename(filename)
+    row.content_type = "image/png"
+    row.content = image.png
+    row.size_bytes = len(image.png)
+    row.sha256 = image.sha256
+    row.width_px = image.width
+    row.height_px = image.height
+    row.uploaded_by_id = ctx.user_id
+    row.created_at = _now()
+    try:
+        db.flush()
+    except IntegrityError:
+        db.rollback()
+        raise ConflictError("Gambar sedang diunggah dari tempat lain. Coba lagi.") from None
+    action = "replace" if replaced else "upload"
+    _audit(
+        db,
+        ctx,
+        f"document_settings.{kind.value}_{action}",
+        row.id,
+        f"{IMAGE_LABELS[kind]}: {row.filename}",
+        {"sha256": image.sha256, "width_px": image.width, "height_px": image.height},
+        entity_type="document_image",
+    )
+    db.commit()
+    return row
+
+
+def delete_image(db: Session, ctx: RequestContext, kind: DocumentImageKind) -> None:
+    row = db.execute(
+        select(DocumentImage)
+        .where(DocumentImage.organization_id == ctx.organization_id, DocumentImage.kind == kind)
+        .with_for_update(of=DocumentImage)
+    ).scalar_one_or_none()
+    if row is None:
+        raise NotFoundError(f"{IMAGE_LABELS[kind]} belum diunggah.")
+    _audit(
+        db,
+        ctx,
+        f"document_settings.{kind.value}_delete",
+        row.id,
+        f"{IMAGE_LABELS[kind]} dihapus: {row.filename}",
+        {"sha256": row.sha256},
+        entity_type="document_image",
+    )
+    db.delete(row)
+    db.commit()
 
 
 def _locked_letterhead(db: Session, ctx: RequestContext) -> DocumentLetterhead | None:
@@ -299,7 +416,9 @@ def _snapshot(
     try:
         return build_rab_snapshot(
             organization=ctx.organization,
-            settings=settings_values(settings_row(db, ctx), letterhead_row(db, ctx)),
+            settings=settings_values(
+                settings_row(db, ctx), letterhead_row(db, ctx), image_rows(db, ctx)
+            ),
             rab=source.rab,
             project=source.rab.project,
             version=source.version,
@@ -317,7 +436,7 @@ def preview_pdf(
     source = _rab_context(db, ctx, rab_id, version_no)
     snapshot = _snapshot(db, ctx, source, None, _now())
     name = safe_filename(f"PRATINJAU_{source.rab.number}_v{version_no}")
-    content = render_rab_pdf(snapshot, None, letterhead_png(db, ctx, snapshot))
+    content = render_rab_pdf(snapshot, None, document_images(db, ctx, snapshot))
     return RenderedFile(f"{name}.pdf", CONTENT_TYPES[FileFormat.PDF], content)
 
 
@@ -355,6 +474,7 @@ def issue_rab(
     rab_id: uuid.UUID,
     version_no: int,
     idempotency_key: str | None,
+    sign: IssueOptions | None = None,
 ) -> tuple[IssuedDocument, bool]:
     """Returns (document, created). created=False when an idempotent retry was replayed."""
     source = _rab_context(db, ctx, rab_id, version_no, lock=True)
@@ -390,6 +510,8 @@ def issue_rab(
     snapshot = _snapshot(
         db, ctx, source, Issuance(number, issued_at, ctx.user.full_name), issued_at
     )
+    sign = sign or IssueOptions()
+    apply_sign_options(snapshot, sign.signature, sign.stamp)
     digest = snapshot_sha256(snapshot)
     try:
         document = store_document(
@@ -404,7 +526,9 @@ def issue_rab(
             snapshot=snapshot,
             digest=digest,
             files={
-                FileFormat.PDF: render_rab_pdf(snapshot, digest, letterhead_png(db, ctx, snapshot)),
+                FileFormat.PDF: render_rab_pdf(
+                    snapshot, digest, document_images(db, ctx, snapshot)
+                ),
                 FileFormat.XLSX: render_rab_xlsx(snapshot, digest),
             },
             idempotency_key=idempotency_key,

@@ -76,6 +76,9 @@ class DocumentSettings(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # Default terms copied into new SPK / BAST drafts; written by the organization, never generated.
     spk_terms: Mapped[str | None] = mapped_column(Text)
     bast_terms: Mapped[str | None] = mapped_column(Text)
+    # Who signs for the company (ADR-052); printed under the signature and stamp images.
+    signer_name: Mapped[str | None] = mapped_column(String(200))
+    signer_title: Mapped[str | None] = mapped_column(String(200))
     updated_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     version: Mapped[int] = mapped_column(default=1, server_default="1")
 
@@ -101,6 +104,49 @@ class DocumentLetterhead(UUIDPrimaryKeyMixin, Base):
     )
 
     organization_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id"), unique=True)
+    filename: Mapped[str] = mapped_column(String(255))
+    content_type: Mapped[str] = mapped_column(String(100))
+    size_bytes: Mapped[int]
+    sha256: Mapped[str] = mapped_column(String(64))
+    width_px: Mapped[int]
+    height_px: Mapped[int]
+    content: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+    uploaded_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.clock_timestamp()
+    )
+
+    uploaded_by: Mapped[User | None] = relationship(foreign_keys=[uploaded_by_id], lazy="joined")
+
+
+class DocumentImageKind(StrEnum):
+    LOGO = "logo"
+    SIGNATURE = "signature"
+    STAMP = "stamp"
+
+
+class DocumentImage(UUIDPrimaryKeyMixin, Base):
+    """Logo, signature, or company stamp for documents (ADR-052); one of each per organization.
+
+    Same rules as DocumentLetterhead: the bytes are the server's own PNG re-encoding (white
+    backgrounds of signatures and stamps made transparent), and issued documents record only the
+    SHA-256, so replacing an image never changes a document already issued.
+    """
+
+    __tablename__ = "document_images"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "kind"),
+        CheckConstraint(
+            "size_bytes > 0 AND size_bytes = octet_length(content)", name="size_matches"
+        ),
+        CheckConstraint("sha256 ~ '^[0-9a-f]{64}$'", name="sha256_hex"),
+        CheckConstraint("width_px > 0 AND height_px > 0", name="dimensions_positive"),
+    )
+
+    organization_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id"))
+    kind: Mapped[DocumentImageKind] = mapped_column(
+        str_enum(DocumentImageKind, "document_image_kind")
+    )
     filename: Mapped[str] = mapped_column(String(255))
     content_type: Mapped[str] = mapped_column(String(100))
     size_bytes: Mapped[int]

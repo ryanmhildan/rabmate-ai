@@ -4,7 +4,7 @@ import uuid
 from decimal import Decimal
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Body, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import RequestContext, require
@@ -26,7 +26,7 @@ from app.modules.billing.models import (
 )
 from app.modules.billing.workflow import DELETABLE, Action, allowed_actions
 from app.modules.documents.router import IdempotencyKey, file_response
-from app.modules.documents.schemas import DocumentOut
+from app.modules.documents.schemas import DocumentOut, IssueOptions
 from app.modules.identity.permissions import Permission
 from app.modules.identity.schemas import UserBrief
 from app.modules.rab.schemas import ApprovalOut
@@ -280,10 +280,11 @@ def issue_quotation(
     quotation_id: uuid.UUID,
     response: Response,
     idempotency_key: IdempotencyKey = None,
+    options: IssueOptions | None = Body(None),
     ctx: RequestContext = Depends(require(P.DOCUMENTS_ISSUE)),
     db: Session = Depends(get_db),
 ) -> DocumentOut:
-    issued = quotations.issue(db, ctx, quotation_id, idempotency_key)
+    issued = quotations.issue(db, ctx, quotation_id, idempotency_key, sign=options)
     if not issued.created:
         response.status_code = status.HTTP_200_OK
         response.headers["Idempotent-Replayed"] = "true"
@@ -549,10 +550,11 @@ def issue_invoice(
     invoice_id: uuid.UUID,
     response: Response,
     idempotency_key: IdempotencyKey = None,
+    options: IssueOptions | None = Body(None),
     ctx: RequestContext = Depends(require(P.DOCUMENTS_ISSUE)),
     db: Session = Depends(get_db),
 ) -> DocumentOut:
-    issued = invoices.issue(db, ctx, invoice_id, idempotency_key)
+    issued = invoices.issue(db, ctx, invoice_id, idempotency_key, sign=options)
     if not issued.created:
         response.status_code = status.HTTP_200_OK
         response.headers["Idempotent-Replayed"] = "true"

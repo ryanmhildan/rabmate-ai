@@ -793,3 +793,49 @@ sebagai pilihan sadar, bukan pengganti.
 - **Risiko yang diterima.** Isi RAB, harga katalog, dan teks dokumen sumber dibaca penyedia API.
   Tier gratis Gemini dapat memakai prompt untuk memperbaiki produknya. Pilih penyedia sesuai
   kebijakan data organisasi.
+
+## ADR-051: OCR lewat AI sebagai cadangan Tesseract
+**Status:** Diterima (setelah MVP)
+
+Tesseract tidak terpasang di mesin pemilik, sehingga halaman hasil scan dan foto selalu dilaporkan
+tidak terbaca. Proyek saudara (rab-mate) membaca foto dengan Gemini; pemilik memilih keduanya.
+
+- **Keputusan.** `OCR_PROVIDER=auto` (bawaan): Tesseract bila terpasang dan bahasanya ada; bila
+  tidak, `AiVisionOcr` (`app/modules/intake/ocr.py`) mengirim gambar halaman ke API kompatibel
+  OpenAI yang sama dengan asisten (pesan `image_url` data URI) dan meminta transkripsi apa adanya,
+  tabel dengan pemisah ` | `. `tesseract` dan `ai` memaksa salah satu. `OCR_AI_MODEL` opsional.
+- **Batas.** OCR lewat AI hanya tersedia bila `AI_ENABLED=true` dan `AI_PROVIDER=api`; Hermes
+  lokal tidak dipakai untuk OCR (model lokal tanpa vision). Tidak ada probe jaringan saat cek
+  status; batas waktu per halaman `OCR_TIMEOUT_SECONDS`, jumlah halaman `OCR_MAX_PAGES`. HTTP 429
+  dilaporkan sebagai "batas pemakaian tercapai".
+- **Keamanan dan kejujuran.** Teks hasil OCR tetap data tidak tepercaya dan melewati aturan
+  ekstraksi yang sama (tidak menebak angka, rujukan halaman/baris). Status OCR menyebut terus
+  terang bahwa gambar halaman dikirim ke penyedia.
+
+## ADR-052: Kop gaya rab-mate, tanda tangan, dan cap perusahaan
+**Status:** Diterima (setelah MVP). Mengganti sebagian keputusan Fase 5 dan 7 bahwa aplikasi
+tidak pernah menggambar tanda tangan atau stempel.
+
+Pemilik ingin PDF siap kirim seperti di rab-mate: kop dengan logo, tanda tangan, dan cap.
+
+- **Kop teks.** Logo di kiri, nama perusahaan huruf kapital rata tengah, alamat, kontak
+  ("Telp. … | email | situs"), NPWP, lalu garis ganda; judul dokumen di tengah di bawahnya, sama
+  seperti di bawah kop gambar. Kop gambar penuh (ADR-048) tetap menang bila diunggah.
+- **Gambar.** Tabel `document_images` (logo, signature, stamp; satu per jenis per organisasi),
+  diolah seperti kop: jenis dari isi file, batas piksel, PNG baru tanpa metadata. Latar putih
+  tanda tangan dan cap dibuat transparan (opasitas mengikuti jarak warna dari putih), pengganti
+  `mix-blend-mode: multiply` di rab-mate. Nama dan jabatan penanda tangan di `document_settings`.
+- **Di mana dicetak.** RAB, penawaran, invoice: kolom kanan menjadi kolom perusahaan ("Kota,
+  tanggal", nama perusahaan, cap miring 12° dengan tanda tangan di atasnya, nama, jabatan) begitu
+  template memuat penanda tangan, tanda tangan, atau cap; tanpa itu tata letak lama tetap. SPK dan
+  BAST: cap di kolom perusahaan; tanda tangan **hanya** bila nama di kolom itu sama dengan
+  penanda tangan template, supaya tanda tangan tidak pernah tercetak di atas nama orang lain.
+  Kolom klien selalu kosong.
+- **Per penerbitan.** Endpoint terbit menerima `{"signature": bool, "stamp": bool}` (bawaan
+  true). Pilihan diterapkan ke snapshot sebelum hash dihitung, jadi tercatat dan dibekukan
+  bersama dokumen. Snapshot hanya menyimpan SHA-256 gambar; mengganti atau menghapus gambar tidak
+  mengubah dokumen yang sudah terbit, dan dokumen lama tanpa kunci ini tercetak seperti dulu.
+- **Risiko yang diterima.** Siapa pun dengan izin menerbitkan dapat menghasilkan PDF bertanda
+  tangan; hanya Owner/Admin (`org.update`) yang dapat mengunggah gambar. Gambar tanda tangan bukan
+  tanda tangan elektronik tersertifikasi.
+

@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.modules.audit.models import AuditLog
 from app.modules.documents import letterhead
-from app.modules.documents.pdf_common import LetterheadMismatchError
+from app.modules.documents.pdf_common import DocImages, LetterheadMismatchError
 from app.modules.documents.render_billing import render_invoice_pdf, render_quotation_pdf
 from app.modules.documents.render_pdf import render_rab_pdf
 from app.modules.documents.render_workorders import render_bast_pdf, render_spk_pdf
@@ -143,16 +143,18 @@ def test_every_pdf_prints_the_letterhead_image_on_page_one(
     assert images_per_page(plain)[0] == 0
 
     snapshot = with_letterhead(build, image)
-    content = render(snapshot, "a" * 64, image.png)
+    content = render(snapshot, "a" * 64, DocImages(letterhead=image.png))
     assert images_per_page(content)[0] == 1
-    assert content == render(snapshot, "a" * 64, image.png), "rendering must stay deterministic"
+    assert content == render(snapshot, "a" * 64, DocImages(letterhead=image.png)), (
+        "rendering must stay deterministic"
+    )
 
     with pytest.raises(LetterheadMismatchError):
         render(snapshot, "a" * 64, None)
     with pytest.raises(LetterheadMismatchError):
-        render(snapshot, "a" * 64, letterhead.normalize(jpeg()).png)
+        render(snapshot, "a" * 64, DocImages(letterhead=letterhead.normalize(jpeg()).png))
     # Snapshots without a letterhead (all documents issued before this feature) ignore bytes.
-    assert images_per_page(render(build(), "a" * 64, image.png))[0] == 0
+    assert images_per_page(render(build(), "a" * 64, DocImages(letterhead=image.png)))[0] == 0
 
 
 def test_letterhead_replaces_the_text_block_and_stays_on_page_one() -> None:
@@ -161,17 +163,18 @@ def test_letterhead_replaces_the_text_block_and_stays_on_page_one() -> None:
     plain_text = page_text(plain)
     assert "Jl. Merdeka No. 1" in plain_text
     assert "Solusi jaringan & listrik" in plain_text  # the tagline belongs to the text block
-    assert not any("Tanggal terbit" in line and "versi" in line for line in page_lines(plain))
-
-    # Under a kop the title block is centred and compact: the date and version share one line.
-    single = render_rab_pdf(with_letterhead(sample_snapshot, image), "a" * 64, image.png)
+    # Both kops put the title block centred under them: the date and version share one line.
+    assert any("Tanggal terbit" in line and "versi" in line for line in page_lines(plain))
+    single = render_rab_pdf(
+        with_letterhead(sample_snapshot, image), "a" * 64, DocImages(letterhead=image.png)
+    )
     assert any("Tanggal terbit" in line and "versi" in line for line in page_lines(single))
 
     snapshot = sample_snapshot(**many_items(80))
     snapshot["settings"]["letterhead"] = with_letterhead(sample_snapshot, image)["settings"][
         "letterhead"
     ]
-    content = render_rab_pdf(snapshot, "a" * 64, image.png)
+    content = render_rab_pdf(snapshot, "a" * 64, DocImages(letterhead=image.png))
     first = page_text(content)
     assert "Jl. Merdeka No. 1" not in first
     assert "Solusi jaringan" not in first
@@ -184,7 +187,9 @@ def test_letterhead_replaces_the_text_block_and_stays_on_page_one() -> None:
 
 def test_tall_letterhead_is_scaled_to_the_height_limit() -> None:
     image = letterhead.normalize(png(1000, 900))
-    content = render_rab_pdf(with_letterhead(sample_snapshot, image), "a" * 64, image.png)
+    content = render_rab_pdf(
+        with_letterhead(sample_snapshot, image), "a" * 64, DocImages(letterhead=image.png)
+    )
     assert images_per_page(content)[0] == 1
     assert "RENCANA ANGGARAN BIAYA" in page_text(content)
 

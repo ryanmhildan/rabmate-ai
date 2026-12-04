@@ -567,9 +567,16 @@ export type DocumentSettings = {
   payment_account_holder: string | null;
   spk_terms: string | null;
   bast_terms: string | null;
+  signer_name: string | null;
+  signer_title: string | null;
   version: number;
   updated_at: string | null;
 };
+
+export type DocumentImageKind = "logo" | "signature" | "stamp";
+/** Logo, signature, or company stamp; the PNG (white made transparent) is a separate download. */
+export type DocumentImage = Letterhead & { kind: DocumentImageKind };
+export type DocumentImages = Record<DocumentImageKind, DocumentImage | null>;
 
 /** The organization's uploaded letterhead (kop surat); the PNG is a separate download. */
 export type Letterhead = {

@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Body, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import RequestContext, require
@@ -17,7 +17,7 @@ from app.modules.billing.router import term_rows
 from app.modules.billing.schemas import Brief, RefBrief, TransitionIn, VoidIn
 from app.modules.billing.workflow import DELETABLE, Action, allowed_actions
 from app.modules.documents.router import IdempotencyKey, file_response
-from app.modules.documents.schemas import DocumentOut
+from app.modules.documents.schemas import DocumentOut, IssueOptions
 from app.modules.identity.permissions import Permission
 from app.modules.identity.schemas import UserBrief
 from app.modules.rab.schemas import ApprovalOut
@@ -256,10 +256,11 @@ def issue_spk(
     spk_id: uuid.UUID,
     response: Response,
     idempotency_key: IdempotencyKey = None,
+    options: IssueOptions | None = Body(None),
     ctx: RequestContext = Depends(require(P.DOCUMENTS_ISSUE)),
     db: Session = Depends(get_db),
 ) -> DocumentOut:
-    issued = spk_service.issue(db, ctx, spk_id, idempotency_key)
+    issued = spk_service.issue(db, ctx, spk_id, idempotency_key, sign=options)
     if not issued.created:
         response.status_code = status.HTTP_200_OK
         response.headers["Idempotent-Replayed"] = "true"
@@ -446,10 +447,11 @@ def issue_bast(
     bast_id: uuid.UUID,
     response: Response,
     idempotency_key: IdempotencyKey = None,
+    options: IssueOptions | None = Body(None),
     ctx: RequestContext = Depends(require(P.DOCUMENTS_ISSUE)),
     db: Session = Depends(get_db),
 ) -> DocumentOut:
-    issued = bast_service.issue(db, ctx, bast_id, idempotency_key)
+    issued = bast_service.issue(db, ctx, bast_id, idempotency_key, sign=options)
     if not issued.created:
         response.status_code = status.HTTP_200_OK
         response.headers["Idempotent-Replayed"] = "true"

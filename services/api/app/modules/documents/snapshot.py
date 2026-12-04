@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -20,6 +21,8 @@ from app.modules.approvals.models import ApprovalAction, ApprovalRecord
 from app.modules.clients.models import Client
 from app.modules.documents.models import (
     DEFAULT_ACCENT_COLOR,
+    DocumentImage,
+    DocumentImageKind,
     DocumentLetterhead,
     DocumentSettings,
     DocumentType,
@@ -100,14 +103,23 @@ class Issuance:
     issued_by: str
 
 
+def image_ref(image: DocumentLetterhead | DocumentImage | None) -> dict[str, Any] | None:
+    if image is None:
+        return None
+    return {"sha256": image.sha256, "width_px": image.width_px, "height_px": image.height_px}
+
+
 def settings_values(
-    row: DocumentSettings | None, letterhead: DocumentLetterhead | None = None
+    row: DocumentSettings | None,
+    letterhead: DocumentLetterhead | None = None,
+    images: Mapping[DocumentImageKind, DocumentImage] | None = None,
 ) -> dict[str, Any]:
     """Template settings as plain values (defaults when the organization never saved any).
 
-    The letterhead image is referenced by SHA-256 and size only; renderers receive the bytes
-    separately and refuse bytes that do not match.
+    Images (letterhead, logo, signature, stamp) are referenced by SHA-256 and size only;
+    renderers receive the bytes separately and refuse bytes that do not match.
     """
+    images = images or {}
     return {
         "tagline": row.tagline if row else None,
         "accent_color": row.accent_color if row else DEFAULT_ACCENT_COLOR,
@@ -116,16 +128,23 @@ def settings_values(
         "show_item_codes": row.show_item_codes if row else True,
         "show_price_sources": row.show_price_sources if row else False,
         "show_amount_in_words": row.show_amount_in_words if row else True,
-        "letterhead": (
-            {
-                "sha256": letterhead.sha256,
-                "width_px": letterhead.width_px,
-                "height_px": letterhead.height_px,
-            }
-            if letterhead
-            else None
-        ),
+        "letterhead": image_ref(letterhead),
+        "logo": image_ref(images.get(DocumentImageKind.LOGO)),
+        "signature": image_ref(images.get(DocumentImageKind.SIGNATURE)),
+        "stamp": image_ref(images.get(DocumentImageKind.STAMP)),
+        "signer": {
+            "name": row.signer_name if row else None,
+            "title": row.signer_title if row else None,
+        },
     }
+
+
+def apply_sign_options(snapshot: dict[str, Any], signature: bool, stamp: bool) -> None:
+    """Leaves the signature and/or stamp off an issuance, before its hash is taken."""
+    if not signature:
+        snapshot["settings"]["signature"] = None
+    if not stamp:
+        snapshot["settings"]["stamp"] = None
 
 
 def dec(value: Decimal | None) -> str | None:

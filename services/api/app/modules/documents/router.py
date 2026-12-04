@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, File, Header, Query, Response, UploadFile, status
+from fastapi import APIRouter, Body, Depends, File, Header, Query, Response, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import RequestContext, require
@@ -13,6 +13,8 @@ from app.core.ratelimit import EXPENSIVE
 from app.db.session import get_db
 from app.modules.documents import letterhead, schemas, service
 from app.modules.documents.models import (
+    DocumentImage,
+    DocumentImageKind,
     DocumentLetterhead,
     DocumentSettings,
     DocumentStatus,
@@ -20,6 +22,7 @@ from app.modules.documents.models import (
     FileFormat,
     IssuedDocument,
 )
+from app.modules.documents.schemas import IssueOptions
 from app.modules.identity.permissions import Permission
 
 ERRORS: dict[int | str, dict[str, Any]] = {
@@ -162,6 +165,79 @@ def delete_letterhead(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+# --------------------------------------------------------------------------- logo, signature, stamp
+
+
+@settings_router.get(
+    "/images",
+    response_model=schemas.DocumentImagesOut,
+    summary="Logo, tanda tangan, dan cap perusahaan (null bila belum diunggah)",
+)
+def get_images(
+    ctx: RequestContext = Depends(require(Permission.DOCUMENTS_READ)),
+    db: Session = Depends(get_db),
+) -> schemas.DocumentImagesOut:
+    rows = service.image_rows(db, ctx)
+    out = {kind.value: rows.get(kind) for kind in DocumentImageKind}
+    return schemas.DocumentImagesOut.model_validate(out, from_attributes=True)
+
+
+@settings_router.get(
+    "/images/{kind}/image",
+    summary="Gambar logo, tanda tangan, atau cap (PNG hasil olahan server)",
+    response_class=Response,
+    responses={200: {"content": {"image/png": {}}}},
+)
+def get_image(
+    kind: DocumentImageKind,
+    ctx: RequestContext = Depends(require(Permission.DOCUMENTS_READ)),
+    db: Session = Depends(get_db),
+) -> Response:
+    row = service.image_row(db, ctx, kind, with_content=True)
+    if row is None:
+        raise NotFoundError(f"{service.IMAGE_LABELS[kind]} belum diunggah.")
+    # Server-made PNG (no upload passes through), so it is safe to show inline.
+    return Response(
+        row.content,
+        media_type=row.content_type,
+        headers={"Content-Disposition": f'inline; filename="{kind.value}.png"', **NO_STORE},
+    )
+
+
+@settings_router.put(
+    "/images/{kind}",
+    dependencies=EXPENSIVE,
+    response_model=schemas.DocumentImageOut,
+    summary="Unggah atau ganti logo, tanda tangan, atau cap (PNG/JPEG, maks. 2 MB)",
+    responses={413: {"model": ErrorResponse}},
+)
+def put_image(
+    kind: DocumentImageKind,
+    file: UploadFile = File(...),
+    ctx: RequestContext = Depends(require(Permission.ORG_UPDATE)),
+    db: Session = Depends(get_db),
+) -> DocumentImage:
+    limit = letterhead.MAX_UPLOAD_BYTES
+    content = file.file.read(limit + 1)  # bounded read; never loads more than the limit
+    if len(content) > limit:
+        raise LetterheadTooLargeError("Ukuran file gambar melebihi 2 MB.")
+    return service.upload_image(db, ctx, kind, file.filename, content)
+
+
+@settings_router.delete(
+    "/images/{kind}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Hapus logo, tanda tangan, atau cap",
+)
+def delete_image(
+    kind: DocumentImageKind,
+    ctx: RequestContext = Depends(require(Permission.ORG_UPDATE)),
+    db: Session = Depends(get_db),
+) -> Response:
+    service.delete_image(db, ctx, kind)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 # --------------------------------------------------------------------------- RAB preview/issue
 
 
@@ -210,10 +286,13 @@ def issue(
     version_no: int,
     response: Response,
     idempotency_key: IdempotencyKey = None,
+    options: IssueOptions | None = Body(None),
     ctx: RequestContext = Depends(require(Permission.DOCUMENTS_ISSUE)),
     db: Session = Depends(get_db),
 ) -> schemas.DocumentOut:
-    document, created = service.issue_rab(db, ctx, rab_id, version_no, idempotency_key)
+    document, created = service.issue_rab(
+        db, ctx, rab_id, version_no, idempotency_key, sign=options
+    )
     if not created:
         response.status_code = status.HTTP_200_OK
         response.headers["Idempotent-Replayed"] = "true"

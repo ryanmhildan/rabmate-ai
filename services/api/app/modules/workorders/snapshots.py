@@ -8,6 +8,7 @@ the contract. Signatory names and terms are only what users typed — nothing is
 from __future__ import annotations
 
 import uuid
+from collections.abc import Mapping
 from datetime import datetime
 from decimal import Decimal
 from typing import Any
@@ -21,7 +22,13 @@ from app.modules.billing.snapshots import (
     payment_term_values,
 )
 from app.modules.billing.workflow import STATUS_LABELS
-from app.modules.documents.models import DocumentLetterhead, DocumentSettings, DocumentType
+from app.modules.documents.models import (
+    DocumentImage,
+    DocumentImageKind,
+    DocumentLetterhead,
+    DocumentSettings,
+    DocumentType,
+)
 from app.modules.documents.snapshot import (
     PROJECT_TYPE_LABELS,
     SCHEMA_VERSION,
@@ -65,6 +72,7 @@ def build_spk_snapshot(
     organization: Organization,
     settings_row: DocumentSettings | None,
     letterhead: DocumentLetterhead | None,
+    images: Mapping[DocumentImageKind, DocumentImage] | None = None,
     spk: Spk,
     quotation: Quotation,
     rab: RabDocument,
@@ -82,7 +90,7 @@ def build_spk_snapshot(
     ):
         raise SnapshotIntegrityError("Jumlah termin tidak sama dengan nilai kontrak.")
 
-    settings = settings_values(settings_row, letterhead)
+    settings = settings_values(settings_row, letterhead, images)
     approved = _approved(spk.status.value)
     has_tax = quotation.tax_label is not None and quotation.tax_rate_percent is not None
     items = sorted(version.items, key=lambda i: i.position)
@@ -152,6 +160,7 @@ def build_bast_snapshot(
     organization: Organization,
     settings_row: DocumentSettings | None,
     letterhead: DocumentLetterhead | None,
+    images: Mapping[DocumentImageKind, DocumentImage] | None = None,
     bast: Bast,
     spk: Spk,
     contract: dict[uuid.UUID, ContractItem],
@@ -191,7 +200,7 @@ def build_bast_snapshot(
             }
         )
 
-    settings = settings_values(settings_row, letterhead)
+    settings = settings_values(settings_row, letterhead, images)
     approved = _approved(bast.status.value)
     return {
         "schema_version": SCHEMA_VERSION,

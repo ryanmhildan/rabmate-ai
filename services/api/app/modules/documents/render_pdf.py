@@ -18,15 +18,17 @@ from app.modules.documents import formatting as fmt
 from app.modules.documents.pdf_common import (
     FONT,
     LINE,
+    DocImages,
     Styles,
     amounts_table,
     build_pdf,
+    company_sign,
     content_width,
     esc,
     footer_left,
     label_value_table,
     letterhead,
-    letterhead_image,
+    marks,
     page_furniture,
     preview_banner,
     signature_block,
@@ -41,10 +43,11 @@ __all__ = ["esc", "items_table", "render_rab_pdf", "totals_flowables"]
 def render_rab_pdf(
     snapshot: dict[str, Any],
     verification_code: str | None = None,
-    letterhead_png: bytes | None = None,
+    images: DocImages | None = None,
 ) -> bytes:
     document = snapshot["document"]
     settings = snapshot["settings"]
+    m = marks(settings, images)
     rab = snapshot["rab"]
     currency = rab["currency"]
     preview = bool(document["preview"])
@@ -75,7 +78,8 @@ def render_rab_pdf(
         styles,
         width,
         accent,
-        image=letterhead_image(settings, letterhead_png),
+        image=m.letterhead,
+        logo=m.logo,
     )
     if preview:
         story += preview_banner(
@@ -132,6 +136,7 @@ def render_rab_pdf(
                 notes,
                 styles,
                 width,
+                company=company_sign(snapshot, m, rab["approved_by"]),
             )
         )
     )

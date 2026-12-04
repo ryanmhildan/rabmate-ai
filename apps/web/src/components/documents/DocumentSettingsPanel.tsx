@@ -13,6 +13,7 @@ import { ApiError, api, errorMessage } from "@/lib/api";
 import { useCan } from "@/lib/auth";
 import { applyServerErrors, blankToNull, optionalText } from "@/lib/forms";
 import type { DocumentSettings } from "@/lib/types";
+import { DocumentImagesCard } from "./DocumentImagesCard";
 import { LetterheadCard } from "./LetterheadCard";
 
 export const documentSettingsSchema = z.object({
@@ -34,6 +35,8 @@ export const documentSettingsSchema = z.object({
   payment_account_holder: optionalText(200),
   spk_terms: z.string().max(5000, "Maksimal 5000 karakter."),
   bast_terms: z.string().max(5000, "Maksimal 5000 karakter."),
+  signer_name: optionalText(200),
+  signer_title: optionalText(200),
 });
 export type DocumentSettingsValues = z.infer<typeof documentSettingsSchema>;
 const FIELDS = Object.keys(documentSettingsSchema.shape);
@@ -52,6 +55,8 @@ function toValues(s: DocumentSettings): DocumentSettingsValues {
     payment_account_holder: s.payment_account_holder ?? "",
     spk_terms: s.spk_terms ?? "",
     bast_terms: s.bast_terms ?? "",
+    signer_name: s.signer_name ?? "",
+    signer_title: s.signer_title ?? "",
   };
 }
 
@@ -69,6 +74,7 @@ export function DocumentSettingsPanel() {
       </p>
       {/* Its own card and endpoint: uploading a kop never resets unsaved edits in the form below. */}
       <LetterheadCard />
+      <DocumentImagesCard />
       {settings.isPending ? (
         <p className="text-sm text-muted-foreground">Memuat template…</p>
       ) : settings.isError ? (
@@ -123,7 +129,7 @@ export function DocumentSettingsForm({ settings }: { settings: DocumentSettings 
             <Field
               label="Tagline"
               error={errors.tagline?.message}
-              hint="Dicetak di bawah nama perusahaan. Tidak dicetak bila kop surat gambar dipakai."
+              hint="Dicetak di bawah nama perusahaan pada kop teks. Tidak dicetak bila kop surat gambar dipakai."
               className="sm:col-span-2"
             >
               {(a) => <Input {...a} {...register("tagline")} />}
@@ -153,6 +159,20 @@ export function DocumentSettingsForm({ settings }: { settings: DocumentSettings 
               {...register("show_price_sources")}
             />
             <Check label="Tampilkan terbilang untuk Rupiah" {...register("show_amount_in_words")} />
+          </div>
+        </Card>
+        <Card title="Penanda tangan">
+          <p className="text-xs text-muted-foreground">
+            Dicetak di kolom perusahaan pada RAB, penawaran, dan invoice, di bawah tanda tangan dan cap. Di SPK dan BAST,
+            gambar tanda tangan hanya dicetak bila nama penanda tangan dokumen itu sama dengan nama di sini.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Nama" error={errors.signer_name?.message}>
+              {(a) => <Input {...a} {...register("signer_name")} />}
+            </Field>
+            <Field label="Jabatan" error={errors.signer_title?.message}>
+              {(a) => <Input {...a} placeholder="Direktur" {...register("signer_title")} />}
+            </Field>
           </div>
         </Card>
         <Card title="Ketentuan RAB">

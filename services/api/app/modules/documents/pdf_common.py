@@ -1,4 +1,4 @@
-"""Building blocks shared by every generated PDF (RAB, quotation, invoice).
+"""Building blocks shared by every generated PDF (RAB, quotation, invoice, SPK, BAST).
 
 Deterministic (ReportLab `invariant`), embedded Vera font, and one rule for all user text: it is
 XML-escaped before it reaches a Paragraph, because ReportLab paragraph markup can load files
@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import io
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape
@@ -58,6 +59,23 @@ LINE = colors.HexColor("#C9D1DB")
 DANGER = colors.HexColor("#B42318")
 
 Draw = Callable[[canvas.Canvas, int, int], None]
+
+LOGO_BOX = (28 * mm, 22 * mm)
+SIGNATURE_BOX = (55 * mm, 22 * mm)
+STAMP_SIZE = 30 * mm
+SIGN_AREA_HEIGHT = 30 * mm
+# Stamps are pressed by hand, slightly turned; drawn the same way as on rab-mate's documents.
+STAMP_ANGLE = 12
+
+
+@dataclass(frozen=True)
+class DocImages:
+    """Image bytes for one rendering; each is checked against the SHA-256 in the snapshot."""
+
+    letterhead: bytes | None = None
+    logo: bytes | None = None
+    signature: bytes | None = None
+    stamp: bytes | None = None
 
 
 def _register_fonts() -> None:
@@ -114,6 +132,15 @@ class Styles:
             alignment=TA_RIGHT,
         )
         self.right = ParagraphStyle("right", parent=base, alignment=TA_RIGHT)
+        self.kop_name = ParagraphStyle(
+            "kop_name",
+            parent=base,
+            fontName=FONT_BOLD,
+            fontSize=15,
+            leading=18,
+            alignment=TA_CENTER,
+        )
+        self.kop_line = ParagraphStyle("kop_line", parent=base, alignment=TA_CENTER, leading=11)
         # Title block under an uploaded kop: centred, black, like the heading of a formal letter.
         self.title_center = ParagraphStyle(
             "title_center",
@@ -208,21 +235,104 @@ def footer_left(number: str | None, verification_code: str | None, preview: bool
 
 
 class LetterheadMismatchError(RuntimeError):
-    """The snapshot names a letterhead image but the bytes given are missing or different."""
+    """The snapshot names an image (kop, logo, signature, stamp) but the bytes do not match."""
 
 
-def letterhead_image(settings: dict[str, Any], image: bytes | None) -> bytes | None:
+def checked_image(settings: dict[str, Any], key: str, image: bytes | None) -> bytes | None:
     """The image bytes to print, checked against the SHA-256 the snapshot recorded.
 
-    A snapshot without a letterhead (including every snapshot made before letterheads existed)
-    prints the text block, whatever bytes are passed.
+    A snapshot without that image (including every snapshot made before the image existed)
+    prints without it, whatever bytes are passed.
     """
-    expected = settings.get("letterhead")
+    expected = settings.get(key)
     if not expected:
         return None
     if image is None or hashlib.sha256(image).hexdigest() != expected["sha256"]:
-        raise LetterheadMismatchError("Gambar kop surat tidak cocok dengan snapshot dokumen.")
+        raise LetterheadMismatchError(f"Gambar {key} tidak cocok dengan snapshot dokumen.")
     return image
+
+
+def letterhead_image(settings: dict[str, Any], image: bytes | None) -> bytes | None:
+    return checked_image(settings, "letterhead", image)
+
+
+@dataclass(frozen=True)
+class Marks:
+    """What a rendering prints for the company: checked images plus the configured signer."""
+
+    letterhead: bytes | None
+    logo: bytes | None
+    signature: bytes | None
+    stamp: bytes | None
+    signer_name: str | None
+    signer_title: str | None
+
+    @property
+    def company_signs(self) -> bool:
+        return bool(self.signer_name or self.signature or self.stamp)
+
+
+def marks(settings: dict[str, Any], images: DocImages | None) -> Marks:
+    images = images or DocImages()
+    signer = settings.get("signer") or {}
+    return Marks(
+        letterhead=checked_image(settings, "letterhead", images.letterhead),
+        logo=checked_image(settings, "logo", images.logo),
+        signature=checked_image(settings, "signature", images.signature),
+        stamp=checked_image(settings, "stamp", images.stamp),
+        signer_name=signer.get("name"),
+        signer_title=signer.get("title"),
+    )
+
+
+def _fit(image: bytes, box: tuple[float, float]) -> tuple[ImageReader, float, float]:
+    reader = ImageReader(io.BytesIO(image))
+    pixel_width, pixel_height = reader.getSize()
+    scale = min(box[0] / pixel_width, box[1] / pixel_height)
+    return reader, pixel_width * scale, pixel_height * scale
+
+
+class SignArea(Flowable):
+    """The space above the signer's name: company stamp turned slightly, signature over it.
+
+    Transparent PNGs (the server clears the paper white on upload) let the stamp show through
+    the signature the way ink overlaps on paper.
+    """
+
+    def __init__(self, width: float, signature: bytes | None, stamp: bytes | None) -> None:
+        super().__init__()
+        self.width = width
+        self.height = SIGN_AREA_HEIGHT
+        self._signature = signature
+        self._stamp = stamp
+
+    def wrap(self, avail_width: float, avail_height: float) -> tuple[float, float]:
+        return self.width, self.height
+
+    def draw(self) -> None:
+        c = self.canv
+        if self._stamp is not None:
+            reader, w, h = _fit(self._stamp, (STAMP_SIZE, STAMP_SIZE))
+            c.saveState()
+            c.translate(self.width / 2 - 10 * mm, self.height / 2)
+            c.rotate(STAMP_ANGLE)
+            c.drawImage(reader, -w / 2, -h / 2, w, h, mask="auto")
+            c.restoreState()
+        if self._signature is not None:
+            reader, w, h = _fit(self._signature, SIGNATURE_BOX)
+            c.drawImage(reader, (self.width - w) / 2, (self.height - h) / 2, w, h, mask="auto")
+
+
+@dataclass(frozen=True)
+class CompanySign:
+    """The company's signing column: "Kota, tanggal", company, stamp + signature, name, title."""
+
+    heading: str
+    company: str
+    name: str | None
+    title: str | None
+    signature: bytes | None
+    stamp: bytes | None
 
 
 def _letterhead_picture(image: bytes, width: float) -> Image:
@@ -244,59 +354,69 @@ def letterhead(
     width: float,
     accent: colors.Color,
     image: bytes | None = None,
+    logo: bytes | None = None,
 ) -> list[Flowable]:
-    """Company block (from the organization profile) left; document title + `right` lines.
+    """The kop on the first page, then the document title block centred under it (ADR-052).
 
-    `right[0]` is the document title (already safe markup), `right[1]` the number (or the preview
-    mark), the rest safe markup lines such as dates. Only the first page carries the header.
+    Without an uploaded kop image the kop is built from the organization profile: logo on the
+    left, company name and contacts centred, a double rule under it. `right[0]` is the document
+    title (already safe markup), `right[1]` the number (or the preview mark), the rest safe
+    markup lines such as dates.
     """
     if image is not None:
-        return _image_letterhead(image, right, styles, width)
+        return [_letterhead_picture(image, width), Spacer(1, 5 * mm), *_title_block(right, styles)]
 
-    right_flow: list[Flowable] = [Paragraph(right[0], styles.doc_title)]
-    right_flow += [Paragraph(line, styles.right) for line in right[1:]]
-    rule = HRFlowable(width="100%", thickness=2, color=accent, spaceAfter=4 * mm)
-    left: list[Flowable] = [
-        Paragraph(esc(company["legal_name"] or company["name"]), styles.company)
+    block: list[Flowable] = [
+        Paragraph(esc((company["legal_name"] or company["name"]).upper()), styles.kop_name)
     ]
     if settings.get("tagline"):
-        left.append(Paragraph(f"<i>{esc(settings['tagline'])}</i>", styles.small))
+        block.append(Paragraph(f"<i>{esc(settings['tagline'])}</i>", styles.kop_line))
     address = ", ".join(x for x in (company["address"], company["city"]) if x)
     if address:
-        left.append(Paragraph(esc(address), styles.small))
-    contact = "  ·  ".join(x for x in (company["phone"], company["email"], company["website"]) if x)
+        block.append(Paragraph(esc(address), styles.kop_line))
+    contact = "  |  ".join(
+        x
+        for x in (
+            company["phone"] and f"Telp. {company['phone']}",
+            company["email"],
+            company["website"],
+        )
+        if x
+    )
     if contact:
-        left.append(Paragraph(esc(contact), styles.small))
+        block.append(Paragraph(esc(contact), styles.kop_line))
     if company["tax_id"]:
-        left.append(Paragraph(f"NPWP {esc(company['tax_id'])}", styles.small))
+        block.append(Paragraph(f"NPWP: {esc(company['tax_id'])}", styles.kop_line))
 
+    side = LOGO_BOX[0] + 2 * mm
+    left: Flowable | str = ""
+    if logo is not None:
+        _, w, h = _fit(logo, LOGO_BOX)
+        left = Image(io.BytesIO(logo), width=w, height=h, mask="auto")
+    # The empty right column mirrors the logo's, so the company block stays centred on the page.
     head = Table(
-        [[left, right_flow]],
-        colWidths=[width * 0.58, width * 0.42],
+        [[left, block, ""]],
+        colWidths=[side, width - 2 * side, side],
         style=TableStyle(
             [
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                 ("LEFTPADDING", (0, 0), (-1, -1), 0),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 0),
             ]
         ),
     )
-    return [head, Spacer(1, 2 * mm), rule]
-
-
-def _image_letterhead(
-    image: bytes, lines: Sequence[str], styles: Styles, width: float
-) -> list[Flowable]:
-    """Uploaded kop on top, then the title block centred under it, as on a formal letter.
-
-    The kop replaces the company block and brings its own rule, so no accent rule is added: a
-    second header shape under the image reads as two letterheads stacked.
-    """
-    out: list[Flowable] = [
-        _letterhead_picture(image, width),
-        Spacer(1, 5 * mm),
-        Paragraph(f"<u>{lines[0]}</u>", styles.title_center),
+    return [
+        head,
+        Spacer(1, 2 * mm),
+        HRFlowable(width="100%", thickness=1.8, color=colors.black, spaceAfter=0.8 * mm),
+        HRFlowable(width="100%", thickness=0.6, color=colors.black, spaceAfter=5 * mm),
+        *_title_block(right, styles),
     ]
+
+
+def _title_block(lines: Sequence[str], styles: Styles) -> list[Flowable]:
+    """Document title centred and underlined, number under it, then one line of dates."""
+    out: list[Flowable] = [Paragraph(f"<u>{lines[0]}</u>", styles.title_center)]
     if len(lines) > 1:
         out.append(Paragraph(lines[1], styles.center))
     if len(lines) > 2:
@@ -390,13 +510,49 @@ def text_sections(sections: Sequence[tuple[str, str | None]], styles: Styles) ->
     return out
 
 
+def company_sign(snapshot: dict[str, Any], m: Marks, approved_by: str | None) -> CompanySign | None:
+    """The company column for RAB, quotation, and invoice; None keeps the older two-name layout.
+
+    Used once the template names a signer or holds a signature or stamp. The signer's name falls
+    back to whoever approved the document when no signer is set.
+    """
+    if not m.company_signs:
+        return None
+    document, company = snapshot["document"], snapshot["company"]
+    when = document["generated_at"] if document["preview"] else document["issued_at"]
+    heading = ", ".join(x for x in (company["city"], fmt.tanggal(when)) if x)
+    return CompanySign(
+        heading=heading,
+        company=company["legal_name"] or company["name"],
+        name=m.signer_name or approved_by,
+        title=m.signer_title,
+        signature=m.signature,
+        stamp=m.stamp,
+    )
+
+
+def company_sign_cell(sign: CompanySign, styles: Styles, width: float) -> list[Flowable]:
+    return [
+        Paragraph(esc(sign.heading), styles.small),
+        Paragraph(f"<b>{esc(sign.company)}</b>", styles.body),
+        SignArea(width, sign.signature, sign.stamp),
+        Paragraph(f"<u><b>{esc(sign.name or '-')}</b></u>", styles.body),
+        Paragraph(esc(sign.title or ""), styles.small),
+    ]
+
+
 def signature_block(
     blocks: Sequence[tuple[str, str | None, str | None]],
     notes: Sequence[str],
     styles: Styles,
     width: float,
+    company: CompanySign | None = None,
 ) -> list[Flowable]:
-    """(label, name, ISO date) per column; names come from records — no signature is drawn."""
+    """(label, name, ISO date) per column; names come from records.
+
+    With `company`, the last column becomes the company's signing column (ADR-052): the signer
+    set in the template with the uploaded signature and stamp, when the issuer kept them on.
+    """
 
     def cell(label: str, name: str | None, when: str | None) -> list[Flowable]:
         return [
@@ -406,8 +562,12 @@ def signature_block(
             Paragraph(esc(fmt.tanggal(when) if when else ""), styles.small),
         ]
 
+    column = width / len(blocks)
+    cells = [cell(*b) for b in blocks]
+    if company is not None:
+        cells[-1] = company_sign_cell(company, styles, column - 6 * mm)
     table = Table(
-        [[cell(*b) for b in blocks]],
+        [cells],
         colWidths=[width / len(blocks)] * len(blocks),
         style=TableStyle(
             [("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0)]
@@ -423,24 +583,37 @@ def party_signature_block(
     notes: Sequence[str],
     styles: Styles,
     width: float,
+    company_column: int | None = None,
+    company_marks: Marks | None = None,
 ) -> list[Flowable]:
     """(role, party, person, position) per column for documents both parties sign on paper.
 
-    Names and positions are what users typed; the space is left blank — no signature or stamp
-    is ever drawn.
+    Names and positions are what users typed. The client's column is always left blank. The
+    company's column gets the stamp, and the signature only when the person named there is the
+    signer set in the template: a signature is never printed above someone else's name.
     """
+    column = width / len(blocks)
 
-    def cell(role: str, party: str | None, name: str | None, position: str | None) -> list[Any]:
+    def cell(
+        index: int, role: str, party: str | None, name: str | None, position: str | None
+    ) -> list[Any]:
+        space: Flowable = Spacer(1, 20 * mm)
+        if index == company_column and company_marks is not None:
+            signature = (
+                company_marks.signature if same_person(name, company_marks.signer_name) else None
+            )
+            if signature or company_marks.stamp:
+                space = SignArea(column - 6 * mm, signature, company_marks.stamp)
         return [
             Paragraph(esc(role), styles.small),
             Paragraph(f"<b>{esc(party or '-')}</b>", styles.body),
-            Spacer(1, 20 * mm),
+            space,
             Paragraph(f"<u><b>{esc(name or '-')}</b></u>", styles.body),
             Paragraph(esc(position or ""), styles.small),
         ]
 
     table = Table(
-        [[cell(*b) for b in blocks]],
+        [[cell(i, *b) for i, b in enumerate(blocks)]],
         colWidths=[width / len(blocks)] * len(blocks),
         style=TableStyle(
             [("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0)]
@@ -449,6 +622,13 @@ def party_signature_block(
     out: list[Flowable] = [Spacer(1, 6 * mm), table, Spacer(1, 3 * mm)]
     out += [Paragraph(esc(note), styles.small) for note in notes]
     return out
+
+
+def same_person(a: str | None, b: str | None) -> bool:
+    def norm(value: str | None) -> str:
+        return " ".join((value or "").split()).casefold()
+
+    return bool(norm(a)) and norm(a) == norm(b)
 
 
 def build_pdf(
