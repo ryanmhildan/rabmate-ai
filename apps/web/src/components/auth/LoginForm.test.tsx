@@ -27,7 +27,7 @@ function respond(status: number, body: unknown) {
 async function fillAndSubmit(email: string, password: string) {
   const user = userEvent.setup();
   if (email) await user.type(screen.getByLabelText(/email/i), email);
-  if (password) await user.type(screen.getByLabelText(/kata sandi/i), password);
+  if (password) await user.type(screen.getByLabelText(/^kata sandi/i), password);
   await user.click(screen.getByRole("button", { name: "Masuk" }));
 }
 
@@ -80,6 +80,33 @@ describe("LoginForm", () => {
       email: "budi@contoh.co.id",
       password: "sandi-yang-benar",
     });
+  });
+
+  it("shows and hides the password", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<LoginForm />);
+    const field = screen.getByLabelText(/^kata sandi/i);
+    expect(field).toHaveAttribute("type", "password");
+
+    await user.click(screen.getByRole("button", { name: "Tampilkan kata sandi" }));
+    expect(field).toHaveAttribute("type", "text");
+
+    await user.click(screen.getByRole("button", { name: "Sembunyikan kata sandi" }));
+    expect(field).toHaveAttribute("type", "password");
+  });
+
+  it("explains the Google and forgot-password buttons instead of doing nothing", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    renderWithQuery(<LoginForm />);
+
+    await user.click(screen.getByRole("button", { name: "Masuk dengan Google" }));
+    expect(screen.getByRole("status")).toHaveTextContent("belum tersedia");
+
+    await user.click(screen.getByRole("button", { name: "Lupa kata sandi?" }));
+    expect(screen.getByRole("status")).toHaveTextContent("admin organisasi");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("ignores an external `next` target", async () => {

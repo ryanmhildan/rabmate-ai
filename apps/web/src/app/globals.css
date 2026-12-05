@@ -297,3 +297,109 @@
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* Login page motion: the one screen above MOTION 1 (DESIGN.md), modelled on the 21st.dev
+   "Modern Animated Sign In". Blocks rise in once under a sliding bar, the field frame follows the
+   pointer, the ripples pulse and the icons orbit. Reduced motion keeps the final, still layout. */
+@property --glow-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* The block clips its content only while it animates, so focus rings show afterwards. */
+@keyframes login-reveal-clip {
+  0%,
+  99.9% {
+    clip-path: inset(0);
+  }
+  100% {
+    clip-path: none;
+  }
+}
+
+@keyframes login-reveal-content {
+  from {
+    opacity: 0;
+    transform: translateY(75px);
+  }
+}
+
+@keyframes login-reveal-box {
+  from {
+    left: 0;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+@keyframes login-ripple {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+}
+
+@keyframes login-orbit {
+  from {
+    transform: rotate(0deg) translateY(var(--radius)) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateY(var(--radius)) rotate(-360deg);
+  }
+}
+
+.login-reveal {
+  animation: login-reveal-clip 0.55s both;
+}
+
+.login-reveal-content {
+  animation: login-reveal-content 0.3s ease-out 0.25s both;
+}
+
+.login-reveal-box {
+  animation: login-reveal-box 0.3s ease-in forwards;
+}
+
+.login-glow {
+  background: radial-gradient(
+    var(--glow-r) circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    color-mix(in oklab, var(--foreground) 55%, transparent),
+    transparent 80%
+  );
+  transition: --glow-r 0.3s;
+}
+
+.login-glow:hover {
+  --glow-r: 100px;
+}
+
+.login-ripple {
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+.login-ripple-ring {
+  transform: translate(-50%, -50%);
+  animation: login-ripple 2s ease infinite;
+}
+
+.login-orbit {
+  transform: translateY(var(--radius));
+  animation: login-orbit 20s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-reveal,
+  .login-reveal-content,
+  .login-ripple-ring,
+  .login-orbit {
+    animation: none;
+  }
+  .login-reveal-box {
+    display: none;
+  }
+}

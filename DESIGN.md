@@ -28,6 +28,11 @@ bahasa visual shadcn/ui netral seperti contoh pemilik.
 - ENERGY 1: layar kerja padat data; tampilan tidak berteriak.
 - RHYTHM 2: kartu seragam, dengan satu bagian lebar (grafik) dan dua kolom di bawahnya.
 - MOTION 1: hanya transisi hover dan fokus, buka-tutup sidebar, dan indikator memuat.
+  Pengecualian: halaman login, meniru "Modern Animated Sign In" dari 21st.dev atas permintaan
+  pemilik produk. Formulir muncul dengan sapuan sekali jalan, bingkai isian menyala mengikuti kursor,
+  riak berdenyut, dan sembilan ikon berwarna (lima dokumen plus hitung, klien, proyek, pembayaran)
+  mengorbit. Hanya di halaman ini ikon boleh berwarna. Semua gerak berhenti bila sistem meminta gerak
+  dikurangi.
 
 ## Motif identitas
 
